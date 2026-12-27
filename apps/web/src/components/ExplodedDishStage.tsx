@@ -4,8 +4,7 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { motion, useMotionValueEvent, useScroll, useSpring, AnimatePresence } from "framer-motion";
 import { ArrowRight, Sparkles } from "lucide-react";
-import { DISH_SCENES, type DishSceneConfig, type IngredientLayer } from "@/lib/dishScenes";
-import { MEDIA } from "@/lib/media";
+import { DISH_SCENES, type DishSceneConfig } from "@/lib/dishScenes";
 import { GenieOrb } from "@/components/GenieOrb";
 
 function clamp01(n: number) {
@@ -33,52 +32,6 @@ function getStageIndex(p: number): number {
 }
 
 const STAGE_NAMES = ["HERO", "EXPLODE", "MACRO", "REASSEMBLE", "REVEAL"];
-
-/**
- * Returns a seamless isolated dark-backdrop cutout when available so the food floats
- * borderlessly in space via mix-blend-lighten.
- */
-function getIsolatedCutout(ing: IngredientLayer): string | null {
-  if (ing.id === "rice" || ing.id === "saffron" || ing.id === "steamed-rice") return MEDIA.ingRice;
-  if (
-    ing.id === "herbs" ||
-    ing.id === "coriander" ||
-    ing.id === "curry-leaves" ||
-    ing.id === "mint-water" ||
-    ing.id === "poriyal"
-  ) {
-    return MEDIA.ingHerbs;
-  }
-  if (
-    ing.id === "heart" ||
-    ing.id === "paneer-core" ||
-    ing.id === "potato" ||
-    ing.id === "filling" ||
-    ing.id === "chilli"
-  ) {
-    return MEDIA.ingPaneer;
-  }
-  return null;
-}
-
-function getElementPhoto(scene: DishSceneConfig, ing: IngredientLayer): string {
-  if (ing.image) return ing.image;
-  if (ing.id === "saffron") return MEDIA.dessert;
-  if (ing.id === "chutney" || ing.id === "curd") return MEDIA.dosa;
-  if (ing.id === "sambar" || ing.id === "rasam") return MEDIA.butterChicken;
-  if (
-    ing.id === "mint-chutney" ||
-    ing.id === "mint-water" ||
-    ing.id === "coriander" ||
-    ing.id === "curry-leaves" ||
-    ing.id === "poriyal"
-  ) {
-    return MEDIA.thali;
-  }
-  if (ing.id === "tamarind" || ing.id === "chilli" || ing.id === "pickle") return MEDIA.paneer;
-  if (ing.id === "sev" || ing.id === "filling") return MEDIA.chaat;
-  return scene.image;
-}
 
 interface ComputedSlot {
   x: number; // px offset from stage center
@@ -550,9 +503,10 @@ export function ExplodedDishStage({ initialDishId = "biryani" }: ExplodedDishSta
               const ty = slot.y * easedLocal + (isMobile ? 0 : mouse.y * (idx % 2 === 0 ? 3 : -3) * easedLocal);
               const rz = (idx % 2 === 0 ? -4 : 4) * easedLocal;
               const sc = 0.45 + 0.55 * easedLocal;
-              const cutout = getIsolatedCutout(ing);
-              const size = isMobile ? 64 : cutout ? 116 : 96;
-              const photo = cutout || getElementPhoto(scene, ing);
+              const isCutout = Boolean(ing.isCutout);
+              const size = isMobile ? 64 : isCutout ? 116 : 96;
+              const photo = ing.image;
+              const zoomScale = ing.zoomScale ?? 2.6;
               const isDroplet = ing.kind === "droplet";
 
               return (
@@ -571,7 +525,7 @@ export function ExplodedDishStage({ initialDishId = "biryani" }: ExplodedDishSta
                     willChange: "transform, opacity",
                   }}
                 >
-                  {cutout ? (
+                  {isCutout ? (
                     <div
                       className="relative h-full w-full"
                       style={{
@@ -603,18 +557,19 @@ export function ExplodedDishStage({ initialDishId = "biryani" }: ExplodedDishSta
                         className="h-full w-full object-cover"
                         style={{
                           objectPosition: ing.cropPosition || "50% 50%",
-                          transform: "scale(1.36)",
+                          transformOrigin: ing.cropPosition || "50% 50%",
+                          transform: `scale(${zoomScale})`,
                         }}
                       />
                     </div>
                   )}
 
-                  {/* Compact non-overlapping pill tag */}
+                  {/* Compact non-overlapping pill tag showing full crisp label */}
                   <div
                     className="absolute -bottom-3 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full px-2 py-0.5 font-space text-[8px] font-bold tracking-wider text-[#180C15] uppercase shadow-md"
                     style={{ backgroundColor: ing.accent }}
                   >
-                    {ing.label.split(" ")[0]}
+                    {ing.label}
                   </div>
                 </div>
               );
