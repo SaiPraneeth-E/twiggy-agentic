@@ -19,6 +19,7 @@ import {
 import { CITY_COLLECTIONS, COLLAGE_DISHES, MEDIA } from "@/lib/media";
 import { GenieOrb, type GenieOrbState } from "@/components/GenieOrb";
 import { FoodCursorCanvas } from "@/components/FoodCursorCanvas";
+import { ExplodedDishStage } from "@/components/ExplodedDishStage";
 
 const STORY_STEPS: Array<{
   num: string;
@@ -182,10 +183,10 @@ export default function LandingPage() {
 
           <nav className="hidden items-center gap-8 md:flex">
             {[
+              ["3D Dish Story", "#masterpiece"],
               ["Cravings", "#cravings"],
               ["How Genie Works", "#genie"],
               ["Six Cities", "#cities"],
-              ["Zero Guesswork", "#features"],
             ].map(([label, href]) => (
               <a
                 key={label}
@@ -447,6 +448,9 @@ export default function LandingPage() {
           ))}
         </div>
       </div>
+
+      {/* ========== CENTERPIECE: 3D EXPLODED INDIAN DISH SCROLL EXPERIENCE ========== */}
+      <ExplodedDishStage initialDishId="biryani" />
 
       {/* ========== SECTION A: EDITORIAL FOOD COLLAGE ========== */}
       <section id="cravings" className="mx-auto max-w-7xl px-5 py-24 sm:px-8">

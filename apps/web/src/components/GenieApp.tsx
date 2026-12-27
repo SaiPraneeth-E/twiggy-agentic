@@ -1012,8 +1012,14 @@ export default function GenieApp() {
           </nav>
 
           <Link
+            href="/story"
+            className="mt-3 flex items-center gap-1.5 px-3 py-1.5 text-xs text-[#FFD66B]/90 transition hover:text-[#FFD66B]"
+          >
+            <Sparkles className="h-3.5 w-3.5" /> 3D Dish Story
+          </Link>
+          <Link
             href="/"
-            className="mt-3 flex items-center gap-1.5 px-3 py-1.5 text-xs text-[#FFF4E6]/50 transition hover:text-[#FFD66B]"
+            className="flex items-center gap-1.5 px-3 py-1.5 text-xs text-[#FFF4E6]/50 transition hover:text-[#FFD66B]"
           >
             <ArrowLeft className="h-3.5 w-3.5" /> Back to Showcase
           </Link>
