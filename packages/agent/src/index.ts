@@ -436,8 +436,8 @@ async function runLocalMcpAgent(
     }
   }
 
-  // 3. Track order intent
-  if (/track|where is my order|order status|status of|ord-[a-z0-9]+/i.test(lower)) {
+  // 3. Track order intent (English + Hinglish)
+  if (/track|where is my order|order status|status of|ord-[a-z0-9]+|mera order|kahan hai/i.test(lower)) {
     const idMatch = message.match(/ORD-[A-Z0-9]+/i);
     const orderId = idMatch ? idMatch[0].toUpperCase() : ctx.lastOrderId;
     if (!orderId) {
@@ -485,8 +485,8 @@ async function runLocalMcpAgent(
     };
   }
 
-  // 4. Cancel order intent
-  if (/cancel\s+(my\s+)?order|cancel\s+ord-/i.test(lower)) {
+  // 4. Cancel order intent (English + Hinglish)
+  if (/cancel\s+(my\s+)?order|cancel\s+ord-|order cancel karo|cancel karo/i.test(lower)) {
     const idMatch = message.match(/ORD-[A-Z0-9]+/i);
     const orderId = idMatch ? idMatch[0].toUpperCase() : ctx.lastOrderId;
     if (!orderId) {
@@ -578,8 +578,8 @@ async function runLocalMcpAgent(
     };
   }
 
-  // 6. Multi-turn cart edits: "make it two", "add one more", "remove that", "replace/swap..."
-  if (/^(make it|add one more|one more|remove that|remove it|delete that)/i.test(lower)) {
+  // 6. Multi-turn cart edits: "make it two", "add one more", "remove that", "hatao", "ek aur"
+  if (/^(make it|add one more|one more|ek aur|remove that|remove it|delete that|hatao|nikalo)/i.test(lower)) {
     const cartRes = await callMcpToolWithTrace(client, "view_cart", "Checking current cart", {}, traces, onEvent);
     const items = (cartRes.data.items as Array<{ id: string; dishId: string; dishName: string; quantity: number }>) || [];
     if (items.length === 0 && !ctx.lastDishId) {
@@ -598,7 +598,7 @@ async function runLocalMcpAgent(
       };
     }
 
-    if (/remove|delete/i.test(lower)) {
+    if (/remove|delete|hatao|nikalo/i.test(lower)) {
       const target = items[items.length - 1];
       if (!target) {
         return {
@@ -632,7 +632,7 @@ async function runLocalMcpAgent(
       };
     }
 
-    const desiredQty = /add one more|one more/.test(lower)
+    const desiredQty = /add one more|one more|ek aur/.test(lower)
       ? (items[items.length - 1]?.quantity ?? 0) + 1
       : parseNumberWord(lower) ?? 2;
 
@@ -1079,7 +1079,7 @@ async function runLocalMcpAgent(
   cards.push({ type: "restaurants", data: restaurants.slice(0, 3) });
 
   // Add top matching dish if it's clearly an order request (or bulk order test like "order 10 paneer biryanis")
-  const isOrderAction = /\b(order|add|get me|i want|buy|send|chahiye|mangwa)\b/i.test(lower) || Boolean(requestedQty);
+  const isOrderAction = /\b(order|add|get me|i want|buy|send|chahiye|mangwa|bhejo|lao|do)\b/i.test(lower) || Boolean(requestedQty);
   const qty = Math.min(20, Math.max(1, requestedQty ?? 1));
 
   let previewNote = "";

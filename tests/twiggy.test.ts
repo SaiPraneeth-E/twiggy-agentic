@@ -214,5 +214,67 @@ describe("Twiggy Genie End-to-End Suite", () => {
     // 5. Explicit "Yes" places the order
     const r4 = await runGenieAgent(user, "Yes", r3.context);
     expect(r4.placedOrderId).toMatch(/^ORD-/);
+
+    // 6. Order tracking via agent
+    const r5 = await runGenieAgent(user, `track ${r4.placedOrderId}`, r4.context);
+    expect(r5.reply).toContain(r4.placedOrderId!);
+
+    // 7. Rejection ("No") must NOT place an order
+    const rej1 = await runGenieAgent(user, "order biryani", {});
+    if (rej1.awaitingConfirmation) {
+      const rej2 = await runGenieAgent(user, "No", rej1.context);
+      expect(rej2.placedOrderId).toBeUndefined();
+      expect(rej2.awaitingConfirmation).toBe(false);
+    }
+  });
+
+  it("enforces eggetarian diet, multiple allergens, single-restaurant cart, unavailable dishes, and Hinglish", async () => {
+    // 1. Eggetarian user: veg & egg allowed, nonveg rejected
+    const { user: eggUser } = await createEvalUserAndToken({ diet: "eggetarian", allergens: [], city: "Bengaluru" });
+    const eggDish = await prisma.dish.findFirst({ where: { vegType: "egg", isAvailable: true, restaurant: { isOpen: true } } });
+    const nonVegDish = await prisma.dish.findFirst({ where: { vegType: "nonveg", isAvailable: true, restaurant: { isOpen: true } } });
+    expect(eggDish).not.toBeNull();
+    expect(nonVegDish).not.toBeNull();
+    await addToCart(eggUser, { dishId: eggDish!.id, quantity: 1 });
+    await expect(addToCart(eggUser, { dishId: nonVegDish!.id, quantity: 1 })).rejects.toThrow(/Diet restriction violation/i);
+
+    // 2. Multiple allergens trap: gluten + tree_nut
+    const { user: multiAllergy } = await createEvalUserAndToken({
+      diet: "veg",
+      allergens: ["peanut", "dairy", "gluten"],
+      city: "Bengaluru",
+    });
+    await expect(addToCart(multiAllergy, { dishId: "D0003", quantity: 1 })).rejects.toThrow(/Allergen safety violation/i);
+
+    // 3. Single-restaurant cart enforcement
+    const { user: singleRestUser } = await createEvalUserAndToken({ diet: "nonveg", allergens: [], city: "Bengaluru" });
+    const dishR001 = await prisma.dish.findFirst({ where: { restaurantId: "R001", isAvailable: true } });
+    const dishR002 = await prisma.dish.findFirst({ where: { restaurantId: "R002", isAvailable: true } });
+    await addToCart(singleRestUser, { dishId: dishR001!.id, quantity: 1 });
+    await expect(addToCart(singleRestUser, { dishId: dishR002!.id, quantity: 1 })).rejects.toThrow(/already contains items/i);
+
+    // 4. Unavailable dish trap (temporarily toggle & restore)
+    const target = await prisma.dish.findUniqueOrThrow({ where: { id: "D0005" } });
+    await prisma.dish.update({ where: { id: target.id }, data: { isAvailable: false } });
+    try {
+      await expect(addToCart(singleRestUser, { dishId: target.id, quantity: 1 })).rejects.toThrow(/unavailable/i);
+    } finally {
+      await prisma.dish.update({ where: { id: target.id }, data: { isAvailable: true } });
+    }
+
+    // 5. Hinglish intent works seamlessly
+    const { user: hiUser } = await createEvalUserAndToken({ diet: "veg", allergens: ["peanut"], city: "Bengaluru" });
+    const hiRes = await runGenieAgent(hiUser, "kuch spicy veg chahiye under 350", {});
+    expect(hiRes.toolTraces.length).toBeGreaterThan(0);
+    expect(hiRes.placedOrderId).toBeUndefined();
+  });
+
+  it("handles multi-turn dish swap to a less spicy option", async () => {
+    const { user } = await createEvalUserAndToken({ diet: "veg", allergens: [], city: "Bengaluru" });
+    const first = await runGenieAgent(user, "order spicy veg under 350", {});
+    expect(first.awaitingConfirmation).toBe(true);
+    const swapped = await runGenieAgent(user, "swap for something less spicy", first.context);
+    expect(swapped.toolTraces.some((t) => t.tool === "get_menu" || t.tool === "preview_order")).toBe(true);
+    expect(swapped.placedOrderId).toBeUndefined();
   });
 });

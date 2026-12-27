@@ -566,6 +566,36 @@ app.get("/api/openapi.json", (_req, res) => {
   });
 });
 
+// ---------- Interactive API Docs (HTML) ----------
+app.get("/api/docs", (_req, res) => {
+  res.setHeader("Content-Type", "text/html; charset=utf-8");
+  res.send(`<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Twiggy Genie API & MCP Docs</title>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: #fffbf5; color: #1c1917; max-width: 900px; margin: 40px auto; padding: 0 20px; }
+    h1 { color: #ea580c; }
+    code { background: #f5f5f4; padding: 2px 6px; border-radius: 6px; font-size: 13px; }
+    .card { background: #fff; border: 1px solid #e7e5e4; border-radius: 14px; padding: 16px 20px; margin: 12px 0; }
+    .badge { display: inline-block; background: #fff7ed; color: #c2410c; border: 1px solid #fed7aa; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; margin-right: 8px; }
+  </style>
+</head>
+<body>
+  <h1>Twiggy Genie Commerce API & MCP</h1>
+  <p>OpenAPI 3.0 JSON: <a href="/api/openapi.json"><code>/api/openapi.json</code></a> · Authenticated MCP endpoint: <code>POST /mcp</code> (Streamable HTTP)</p>
+  <div class="card"><span class="badge">POST</span><code>/api/eval/token</code> — Create fresh isolated test user &amp; Bearer token for REST + MCP.</div>
+  <div class="card"><span class="badge">POST</span><code>/api/auth/signup</code> &amp; <code>/api/auth/login</code> — Account signup &amp; login.</div>
+  <div class="card"><span class="badge">GET</span><code>/api/restaurants</code> &amp; <code>/api/restaurants/:id/menu</code> — Search with diet, allergen, price, spice &amp; ETA filters.</div>
+  <div class="card"><span class="badge">CRUD</span><code>/api/cart</code>, <code>/api/cart/items</code> — Single-restaurant cart with backend safety enforcement.</div>
+  <div class="card"><span class="badge">POST</span><code>/api/orders/preview</code> → <code>/api/orders</code> — Cryptographic single-use confirmationId + atomic order placement.</div>
+  <div class="card"><span class="badge">SSE</span><code>/api/orders/:id/stream</code> &amp; <code>/api/chat/stream</code> — Live tracking &amp; streaming Genie agent traces.</div>
+  <div class="card"><span class="badge">MCP</span><code>POST /mcp</code> — Tools: ${MCP_TOOL_NAMES.map((t) => `<code>${t}</code>`).join(" · ")}</div>
+</body>
+</html>`);
+});
+
 // ---------- Mandatory Remote MCP Endpoint (Streamable HTTP) ----------
 app.all("/mcp", (req, res) => {
   handleMcpHttpRequest(req, res).catch((err) => {

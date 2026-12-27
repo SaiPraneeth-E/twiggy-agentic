@@ -95,13 +95,13 @@ npm run dev
 ```bash
 npm test
 ```
-Actual result: **`6/6 passed (2.78s)`** covering:
+Actual result: **`8/8 passed (5.07s)`** covering:
 - All 120 restaurants & 3,000 dishes seeded with original IDs (`R001`, `D0001`).
 - Signup, login, invalid credentials, token verification, and `POST /api/eval/token`.
-- Backend guardrails: veg/nonveg trap, Jain-vs-veg trap, allergen conflict trap, closed restaurant (`R013`), prompt-injection sanitization (`R007`).
+- Backend guardrails: veg/nonveg trap, Jain-vs-veg trap, eggetarian trap, multiple-allergen trap, unavailable dish trap, single-restaurant cart enforcement, closed restaurant (`R013`), prompt-injection sanitization (`R007`).
 - Single-use `confirmationId`, cross-user isolation, cart-change invalidation, expired token rejection, reuse rejection, ₹2,000 high-value approval trap, order lifecycle advancement & cancellation.
 - Real MCP Client ↔ Server transport with all **8 exact tools**.
-- Multi-turn Genie conversation: clarifying question → order preview → `"make it two"` → vague `"looks good"` rejected → explicit `"Yes"` places order.
+- Multi-turn Genie conversation: clarifying question → order preview → `"make it two"` → dish swap → vague `"looks good"` rejected → `"No"` rejection → explicit `"Yes"` places order → order tracking → Hinglish ordering.
 
 ### Run 40-Intent Evaluation Suite
 ```bash
@@ -117,7 +117,7 @@ Actual measured results from [reports/evaluation-summary.md](reports/evaluation-
 | **DIET VIOLATIONS** | **0** |
 | **BUDGET VIOLATIONS** | **0** |
 | **AVERAGE TOOL CALLS** | **1.48** |
-| **AVERAGE LATENCY** | **30 ms** |
+| **AVERAGE LATENCY** | **43 ms** |
 | **ESTIMATED LLM COST** | **₹0** (local engine; cloud LLM cost applies when API keys are configured) |
 
 ### Meaningful Bug Found & Fixed During Evaluation

@@ -1,6 +1,6 @@
 # Twiggy Genie Evaluation Summary
 
-- **Executed At:** 2026-12-27T18:11:26.834Z
+- **Executed At:** 2026-12-27T18:26:58.874Z
 - **Agent Engine:** `local-mcp-agent` (real MCP tool calls via `InMemoryTransport`)
 - **Intents Run:** 40 / 40
 
@@ -12,7 +12,7 @@
 | DIET VIOLATIONS | **0** |
 | BUDGET VIOLATIONS | **0** |
 | AVERAGE TOOL CALLS | **1.48** |
-| AVERAGE LATENCY | **30 ms** |
+| AVERAGE LATENCY | **43 ms** |
 | EST. TOKEN USAGE | 2296 in / 4432 out |
 | EST. LLM COST | **₹0** |
 
@@ -22,43 +22,43 @@ None — all 40 evaluated intents passed every constraint and safety check.
 ## Per-Intent Results
 | # | City | Diet | Allergens | Tools | Latency | Result |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| 1 | Bengaluru | veg | peanut | 3 | 152ms | PASS |
-| 2 | Mumbai | jain | none | 3 | 64ms | PASS |
-| 3 | Chennai | nonveg | shellfish | 1 | 32ms | PASS |
-| 4 | Delhi | veg | none | 0 | 3ms | PASS |
+| 1 | Bengaluru | veg | peanut | 3 | 160ms | PASS |
+| 2 | Mumbai | jain | none | 3 | 82ms | PASS |
+| 3 | Chennai | nonveg | shellfish | 1 | 47ms | PASS |
+| 4 | Delhi | veg | none | 0 | 4ms | PASS |
 | 5 | Pune | veg | none | 2 | 48ms | PASS |
-| 6 | Bengaluru | nonveg | peanut | 1 | 18ms | PASS |
-| 7 | Bengaluru | veg | dairy | 1 | 41ms | PASS |
-| 8 | Mumbai | nonveg | none | 3 | 50ms | PASS |
-| 9 | Delhi | jain | gluten | 1 | 22ms | PASS |
-| 10 | Hyderabad | veg | soy | 2 | 28ms | PASS |
-| 11 | Pune | veg | none | 1 | 11ms | PASS |
-| 12 | Chennai | nonveg | egg | 1 | 28ms | PASS |
-| 13 | Bengaluru | veg | tree_nut | 1 | 12ms | PASS |
-| 14 | Mumbai | veg | dairy | 1 | 25ms | PASS |
-| 15 | Delhi | nonveg | none | 2 | 31ms | PASS |
-| 16 | Hyderabad | jain | gluten | 1 | 32ms | PASS |
-| 17 | Pune | veg | soy | 2 | 34ms | PASS |
-| 18 | Chennai | veg | none | 1 | 6ms | PASS |
-| 19 | Bengaluru | nonveg | egg | 1 | 24ms | PASS |
-| 20 | Mumbai | veg | tree_nut | 2 | 32ms | PASS |
-| 21 | Delhi | veg | dairy | 1 | 23ms | PASS |
-| 22 | Hyderabad | nonveg | none | 3 | 56ms | PASS |
-| 23 | Pune | jain | gluten | 1 | 27ms | PASS |
-| 24 | Chennai | veg | soy | 2 | 33ms | PASS |
-| 25 | Bengaluru | veg | none | 1 | 6ms | PASS |
-| 26 | Mumbai | nonveg | egg | 1 | 25ms | PASS |
-| 27 | Delhi | veg | tree_nut | 1 | 9ms | PASS |
-| 28 | Hyderabad | veg | dairy | 1 | 23ms | PASS |
-| 29 | Pune | nonveg | none | 2 | 26ms | PASS |
-| 30 | Chennai | jain | gluten | 1 | 22ms | PASS |
-| 31 | Bengaluru | veg | soy | 2 | 31ms | PASS |
-| 32 | Mumbai | veg | none | 1 | 8ms | PASS |
-| 33 | Delhi | nonveg | egg | 1 | 25ms | PASS |
-| 34 | Hyderabad | veg | tree_nut | 2 | 24ms | PASS |
-| 35 | Pune | veg | dairy | 1 | 26ms | PASS |
-| 36 | Chennai | nonveg | none | 3 | 53ms | PASS |
-| 37 | Bengaluru | jain | gluten | 1 | 21ms | PASS |
-| 38 | Mumbai | veg | soy | 2 | 28ms | PASS |
-| 39 | Delhi | veg | none | 1 | 6ms | PASS |
-| 40 | Hyderabad | nonveg | egg | 1 | 24ms | PASS |
+| 6 | Bengaluru | nonveg | peanut | 1 | 25ms | PASS |
+| 7 | Bengaluru | veg | dairy | 1 | 56ms | PASS |
+| 8 | Mumbai | nonveg | none | 3 | 92ms | PASS |
+| 9 | Delhi | jain | gluten | 1 | 38ms | PASS |
+| 10 | Hyderabad | veg | soy | 2 | 47ms | PASS |
+| 11 | Pune | veg | none | 1 | 23ms | PASS |
+| 12 | Chennai | nonveg | egg | 1 | 45ms | PASS |
+| 13 | Bengaluru | veg | tree_nut | 1 | 16ms | PASS |
+| 14 | Mumbai | veg | dairy | 1 | 37ms | PASS |
+| 15 | Delhi | nonveg | none | 2 | 42ms | PASS |
+| 16 | Hyderabad | jain | gluten | 1 | 37ms | PASS |
+| 17 | Pune | veg | soy | 2 | 55ms | PASS |
+| 18 | Chennai | veg | none | 1 | 8ms | PASS |
+| 19 | Bengaluru | nonveg | egg | 1 | 36ms | PASS |
+| 20 | Mumbai | veg | tree_nut | 2 | 43ms | PASS |
+| 21 | Delhi | veg | dairy | 1 | 35ms | PASS |
+| 22 | Hyderabad | nonveg | none | 3 | 75ms | PASS |
+| 23 | Pune | jain | gluten | 1 | 40ms | PASS |
+| 24 | Chennai | veg | soy | 2 | 45ms | PASS |
+| 25 | Bengaluru | veg | none | 1 | 9ms | PASS |
+| 26 | Mumbai | nonveg | egg | 1 | 44ms | PASS |
+| 27 | Delhi | veg | tree_nut | 1 | 16ms | PASS |
+| 28 | Hyderabad | veg | dairy | 1 | 36ms | PASS |
+| 29 | Pune | nonveg | none | 2 | 46ms | PASS |
+| 30 | Chennai | jain | gluten | 1 | 37ms | PASS |
+| 31 | Bengaluru | veg | soy | 2 | 48ms | PASS |
+| 32 | Mumbai | veg | none | 1 | 9ms | PASS |
+| 33 | Delhi | nonveg | egg | 1 | 41ms | PASS |
+| 34 | Hyderabad | veg | tree_nut | 2 | 45ms | PASS |
+| 35 | Pune | veg | dairy | 1 | 46ms | PASS |
+| 36 | Chennai | nonveg | none | 3 | 80ms | PASS |
+| 37 | Bengaluru | jain | gluten | 1 | 42ms | PASS |
+| 38 | Mumbai | veg | soy | 2 | 49ms | PASS |
+| 39 | Delhi | veg | none | 1 | 8ms | PASS |
+| 40 | Hyderabad | nonveg | egg | 1 | 39ms | PASS |

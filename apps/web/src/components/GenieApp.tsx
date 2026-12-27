@@ -31,6 +31,8 @@ import {
   User as UserIcon,
   X,
 } from "lucide-react";
+import { FoodCursorCanvas, GenieFoodHeroOrbit } from "@/components/FoodCursorCanvas";
+import { VoiceButton } from "@/components/VoiceButton";
 import {
   ALLERGENS,
   CITIES,
@@ -98,7 +100,11 @@ function SpiceDots({ level }: { level: number }) {
   return (
     <span className="inline-flex items-center gap-0.5 text-orange-500" title={`Spice level ${level}/5`}>
       {Array.from({ length: Math.min(level, 5) }).map((_, i) => (
-        <Flame key={i} className="h-3 w-3 fill-orange-500" />
+        <Flame
+          key={i}
+          className={`h-3 w-3 fill-orange-500 ${level >= 4 ? "animate-spice-flicker" : ""}`}
+          style={{ animationDelay: `${i * 0.15}s` }}
+        />
       ))}
     </span>
   );
@@ -237,6 +243,7 @@ export default function GenieApp() {
 
   // Views & panels
   const [activeTab, setActiveTab] = useState<"chat" | "browse" | "orders">("chat");
+  const [cursorFx, setCursorFx] = useState(true);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [mobileCartOpen, setMobileCartOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
@@ -893,7 +900,8 @@ export default function GenieApp() {
   }
 
   return (
-    <div className="flex h-screen overflow-hidden bg-[#FFFBF5] text-stone-900">
+    <div className="relative flex h-screen overflow-hidden bg-[#FFFBF5] text-stone-900">
+      <FoodCursorCanvas enabled={cursorFx} />
       {/* Toast */}
       {toast && (
         <div
@@ -917,10 +925,10 @@ export default function GenieApp() {
         }`}
       >
         <div className="flex items-center justify-between border-b border-stone-100 px-4 py-4">
-          <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-orange-500 to-orange-600 text-white shadow-sm">
-              <Sparkles className="h-5 w-5" />
-            </div>
+        <div className="flex items-center gap-2">
+          <div className="animate-genie-orb flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-orange-500 to-orange-600 text-white shadow-sm">
+            <Sparkles className="h-5 w-5" />
+          </div>
             <div>
               <h1 className="text-base font-extrabold leading-none tracking-tight text-stone-900">Genie</h1>
               <p className="mt-0.5 text-[11px] font-medium text-stone-500">by Twiggy • MCP</p>
@@ -1092,6 +1100,17 @@ export default function GenieApp() {
           </div>
 
           <div className="flex items-center gap-2">
+            <button
+              onClick={() => setCursorFx((v) => !v)}
+              title={cursorFx ? "Disable cursor food FX" : "Enable cursor food FX"}
+              className={`hidden items-center gap-1 rounded-full border px-2.5 py-1.5 text-[11px] font-semibold transition sm:inline-flex ${
+                cursorFx
+                  ? "border-orange-200 bg-orange-50 text-orange-700"
+                  : "border-stone-200 bg-white text-stone-500"
+              }`}
+            >
+              ✨ {cursorFx ? "FX On" : "FX Off"}
+            </button>
             {user && (
               <button
                 onClick={() => setProfileOpen(true)}
@@ -1117,9 +1136,20 @@ export default function GenieApp() {
             <div className="flex-1 overflow-y-auto px-4 py-6">
               <div className="mx-auto max-w-3xl space-y-5">
                 {messages.length === 0 && (
-                  <div className="py-6 text-center">
-                    <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-orange-500 to-orange-600 text-white shadow-md">
-                      <ChefHat className="h-7 w-7" />
+                  <div className="animate-card-reveal py-4 text-center">
+                    <GenieFoodHeroOrbit />
+                    <div className="mx-auto mb-2 inline-flex items-center gap-1.5 rounded-full border border-orange-200 bg-orange-50/90 px-3 py-1 text-[11px] font-semibold text-orange-700">
+                      <span className="relative flex h-2 w-2">
+                        <span className="animate-live-ping absolute inline-flex h-full w-full rounded-full bg-orange-500 opacity-75" />
+                        <span className="relative inline-flex h-2 w-2 rounded-full bg-orange-600" />
+                      </span>
+                      {(() => {
+                        const hr = new Date().getHours();
+                        if (hr < 11) return "Morning cravings? Hot idlis, dosas & chai ready";
+                        if (hr < 16) return "Lunchtime pick: fresh thalis, bowls & biryanis";
+                        if (hr < 19) return "Evening snack mode: spicy chaat & crispy bites";
+                        return "Dinner specials: spicy curries, biryani & desserts";
+                      })()}
                     </div>
                     <h2 className="text-2xl font-extrabold tracking-tight text-stone-900">
                       What are you craving today?
@@ -1169,7 +1199,7 @@ export default function GenieApp() {
                 )}
 
                 {messages.map((msg) => (
-                  <div key={msg.id} className={`flex ${msg.role === "user" ? "justify-end" : "justify-start"}`}>
+                  <div key={msg.id} className={`animate-card-reveal flex ${msg.role === "user" ? "justify-end" : "justify-start"}`}>
                     <div
                       className={`max-w-[92%] space-y-2.5 sm:max-w-[85%] ${
                         msg.role === "user"
@@ -1251,7 +1281,7 @@ export default function GenieApp() {
                                   {list.map((r) => (
                                     <div
                                       key={r.id}
-                                      className="flex flex-col justify-between rounded-2xl border border-stone-200 bg-white p-3.5 shadow-xs"
+                                      className="food-card-hover flex flex-col justify-between rounded-2xl border border-stone-200 bg-white p-3.5 shadow-xs"
                                     >
                                       <div>
                                         <div className="flex items-center justify-between gap-1">
@@ -1394,11 +1424,12 @@ export default function GenieApp() {
 
                 {/* Live streaming tool activity */}
                 {sending && (
-                  <div className="space-y-2 rounded-2xl border border-orange-200 bg-white p-4 shadow-xs">
+                  <div className="animate-card-reveal space-y-2 rounded-2xl border border-orange-200 bg-white p-4 shadow-xs">
                     <div className="flex items-center gap-2 text-xs font-semibold text-orange-700">
                       <Loader2 className="h-4 w-4 animate-spin" />
                       {thinkingText || "Genie is working..."}
                     </div>
+                    <div className="animate-shimmer h-1.5 w-full rounded-full" />
                     {liveTraces.map((tr) => (
                       <div key={tr.id} className="flex items-center gap-2 text-xs text-stone-600">
                         {tr.status === "running" ? (
@@ -1428,10 +1459,17 @@ export default function GenieApp() {
                 }}
                 className="mx-auto flex max-w-3xl items-center gap-2 rounded-2xl border border-stone-300 bg-stone-50/70 px-3 py-2 focus-within:border-orange-500 focus-within:bg-white"
               >
+                <VoiceButton
+                  disabled={sending}
+                  onTranscript={(transcript) => {
+                    setInput(transcript);
+                    sendMessage(transcript);
+                  }}
+                />
                 <input
                   value={input}
                   onChange={(e) => setInput(e.target.value)}
-                  placeholder='Ask Genie... e.g. "spicy veg under ₹300 in 30 min, no peanuts" or "make it two"'
+                  placeholder='Ask Genie or speak... e.g. "spicy veg under ₹300 in 30 min, no peanuts"'
                   className="flex-1 bg-transparent text-sm text-stone-900 placeholder:text-stone-400 focus:outline-none"
                   disabled={sending}
                 />
@@ -1522,7 +1560,7 @@ export default function GenieApp() {
                   {browseResults.map((r) => (
                     <div
                       key={r.id}
-                      className="flex flex-col justify-between rounded-2xl border border-stone-200 bg-white p-4 shadow-xs transition hover:border-orange-300"
+                      className="food-card-hover flex flex-col justify-between rounded-2xl border border-stone-200 bg-white p-4 shadow-xs hover:border-orange-300"
                     >
                       <div>
                         <div className="flex items-center justify-between">
