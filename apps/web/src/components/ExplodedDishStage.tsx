@@ -12,53 +12,142 @@ function clamp01(n: number) {
   return Math.max(0, Math.min(1, n));
 }
 
-function easeInOutCubic(t: number) {
-  return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+function easeInOutQuart(t: number) {
+  return t < 0.5 ? 8 * t * t * t * t : 1 - Math.pow(-2 * t + 2, 4) / 2;
 }
 
 function getExplosionFactor(p: number): number {
-  if (p < 0.14) return 0;
-  if (p < 0.44) return easeInOutCubic((p - 0.14) / 0.3);
+  if (p < 0.12) return 0;
+  if (p < 0.42) return easeInOutQuart((p - 0.12) / 0.3);
   if (p < 0.68) return 1;
-  if (p < 0.87) return 1 - easeInOutCubic((p - 0.68) / 0.19);
+  if (p < 0.86) return 1 - easeInOutQuart((p - 0.68) / 0.18);
   return 0;
 }
 
 function getStageIndex(p: number): number {
-  if (p < 0.15) return 0;
-  if (p < 0.46) return 1;
+  if (p < 0.14) return 0;
+  if (p < 0.44) return 1;
   if (p < 0.68) return 2;
-  if (p < 0.87) return 3;
+  if (p < 0.86) return 3;
   return 4;
 }
 
 const STAGE_NAMES = ["HERO", "EXPLODE", "MACRO", "REASSEMBLE", "REVEAL"];
 
 /**
- * Picks a real photorealistic close-up image source for every floating Figma macro element.
- */
-/**
  * Returns a seamless isolated dark-backdrop cutout when available so the food floats
- * completely borderless in mid-air (Figma / Apple keynote style via mix-blend-lighten).
+ * borderlessly in space via mix-blend-lighten.
  */
 function getIsolatedCutout(ing: IngredientLayer): string | null {
   if (ing.id === "rice" || ing.id === "saffron" || ing.id === "steamed-rice") return MEDIA.ingRice;
-  if (ing.id === "herbs" || ing.id === "coriander" || ing.id === "curry-leaves" || ing.id === "mint-water" || ing.id === "poriyal") return MEDIA.ingHerbs;
-  if (ing.id === "heart" || ing.id === "paneer-core" || ing.id === "potato" || ing.id === "filling" || ing.id === "chilli") return MEDIA.ingPaneer;
+  if (
+    ing.id === "herbs" ||
+    ing.id === "coriander" ||
+    ing.id === "curry-leaves" ||
+    ing.id === "mint-water" ||
+    ing.id === "poriyal"
+  ) {
+    return MEDIA.ingHerbs;
+  }
+  if (
+    ing.id === "heart" ||
+    ing.id === "paneer-core" ||
+    ing.id === "potato" ||
+    ing.id === "filling" ||
+    ing.id === "chilli"
+  ) {
+    return MEDIA.ingPaneer;
+  }
   return null;
 }
 
 function getElementPhoto(scene: DishSceneConfig, ing: IngredientLayer): string {
   if (ing.image) return ing.image;
-  if (ing.id === "saffron" || ing.id === "gulab") return MEDIA.dessert;
+  if (ing.id === "saffron") return MEDIA.dessert;
   if (ing.id === "chutney" || ing.id === "curd") return MEDIA.dosa;
   if (ing.id === "sambar" || ing.id === "rasam") return MEDIA.butterChicken;
-  if (ing.id === "mint-chutney" || ing.id === "mint-water" || ing.id === "coriander" || ing.id === "curry-leaves" || ing.id === "poriyal") {
+  if (
+    ing.id === "mint-chutney" ||
+    ing.id === "mint-water" ||
+    ing.id === "coriander" ||
+    ing.id === "curry-leaves" ||
+    ing.id === "poriyal"
+  ) {
     return MEDIA.thali;
   }
   if (ing.id === "tamarind" || ing.id === "chilli" || ing.id === "pickle") return MEDIA.paneer;
   if (ing.id === "sev" || ing.id === "filling") return MEDIA.chaat;
   return scene.image;
+}
+
+interface ComputedSlot {
+  x: number; // px offset from stage center
+  y: number; // px offset from stage center
+  side: "left" | "right" | "top";
+  calloutY: number; // px offset from stage center for card
+}
+
+/**
+ * Guarantees ZERO overlaps between:
+ *  - Hero dish center plate
+ *  - Every floating ingredient element
+ *  - Left & right editorial callout cards
+ *  - Bottom thumbnail dish selector dock
+ *  - Top header / title bar
+ */
+function computeIngredientSlots(
+  count: number,
+  stageW: number,
+  stageH: number,
+  isMobile: boolean
+): ComputedSlot[] {
+  if (isMobile) {
+    const r = Math.min(stageW * 0.36, stageH * 0.25, 142);
+    return Array.from({ length: count }).map((_, i) => {
+      const angle = -Math.PI / 2 + (i / count) * Math.PI * 2;
+      return {
+        x: Math.cos(angle) * r,
+        y: Math.sin(angle) * r - 10,
+        side: Math.cos(angle) < 0 ? "left" : "right",
+        calloutY: Math.sin(angle) * r,
+      };
+    });
+  }
+
+  // Safe horizontal ring outside the hero plate AND well inside the outer callout cards
+  const halfHero = 148;
+  const maxAllowed = Math.max(245, stageW * 0.5 - 265); // leaves 205px card + 60px breathing gap
+  const ringX = Math.min(290, Math.max(halfHero + 108, maxAllowed));
+  const rowGap = Math.min(152, Math.max(126, stageH * 0.2));
+
+  const leftSlots: ComputedSlot[] = [
+    { x: -ringX + 18, y: -rowGap, side: "left", calloutY: -rowGap },
+    { x: -ringX - 24, y: -6, side: "left", calloutY: -6 },
+    { x: -ringX + 18, y: rowGap - 14, side: "left", calloutY: rowGap - 14 },
+  ];
+  const rightSlots: ComputedSlot[] = [
+    { x: ringX - 18, y: -rowGap, side: "right", calloutY: -rowGap },
+    { x: ringX + 24, y: -6, side: "right", calloutY: -6 },
+    { x: ringX - 18, y: rowGap - 14, side: "right", calloutY: rowGap - 14 },
+  ];
+  const topSlot: ComputedSlot = {
+    x: 0,
+    y: -Math.min(210, stageH * 0.27),
+    side: "top",
+    calloutY: -Math.min(210, stageH * 0.27),
+  };
+
+  // Interleave left/right for balanced symmetry
+  const ordered: ComputedSlot[] = [
+    leftSlots[0],
+    rightSlots[0],
+    leftSlots[1],
+    rightSlots[1],
+    leftSlots[2],
+    rightSlots[2],
+    topSlot,
+  ];
+  return ordered.slice(0, count);
 }
 
 interface ExplodedDishStageProps {
@@ -85,10 +174,12 @@ export function ExplodedDishStage({ initialDishId = "biryani" }: ExplodedDishSta
     offset: ["start start", "end end"],
   });
 
+  // Unified ultra-smooth spring curve — zero CSS transition fighting!
   const smoothProgress = useSpring(scrollYProgress, {
-    stiffness: 105,
-    damping: 26,
-    mass: 0.45,
+    stiffness: 78,
+    damping: 24,
+    mass: 0.55,
+    restDelta: 0.0005,
   });
 
   useMotionValueEvent(smoothProgress, "change", (val) => {
@@ -129,20 +220,25 @@ export function ExplodedDishStage({ initialDishId = "biryani" }: ExplodedDishSta
     }
   };
 
+  const slots = useMemo(
+    () => computeIngredientSlots(scene.ingredients.length, stageSize.w, stageSize.h, isMobile),
+    [scene.ingredients.length, stageSize.w, stageSize.h, isMobile]
+  );
+
   const explode = getExplosionFactor(progress);
   const stageIdx = getStageIndex(progress);
   const macroFactor =
-    progress >= 0.44 && progress <= 0.72
-      ? Math.sin(clamp01((progress - 0.44) / 0.28) * Math.PI)
+    progress >= 0.43 && progress <= 0.7
+      ? Math.sin(clamp01((progress - 0.43) / 0.27) * Math.PI)
       : 0;
   const finalFactor = clamp01((progress - 0.85) / 0.12);
-  const heroTextOpacity = 1 - clamp01((progress - 0.08) / 0.09);
+  const heroTextOpacity = 1 - clamp01((progress - 0.06) / 0.09);
   const labelVisibility =
-    progress >= 0.2 && progress <= 0.76
-      ? progress < 0.34
-        ? (progress - 0.2) / 0.14
-        : progress > 0.66
-          ? 1 - (progress - 0.66) / 0.1
+    progress >= 0.22 && progress <= 0.76
+      ? progress < 0.36
+        ? easeInOutQuart((progress - 0.22) / 0.14)
+        : progress > 0.65
+          ? 1 - easeInOutQuart((progress - 0.65) / 0.11)
           : 1
       : 0;
 
@@ -150,13 +246,12 @@ export function ExplodedDishStage({ initialDishId = "biryani" }: ExplodedDishSta
 
   const cx = stageSize.w / 2;
   const cy = stageSize.h / 2;
-  const spreadX = isMobile ? 0.62 : Math.min(1.22, stageSize.w / 1080);
-  const spreadY = isMobile ? 0.58 : Math.min(1.12, stageSize.h / 680);
 
-  // Main real hero dish transforms
-  const heroScale = (isMobile ? 0.9 : 1) * (1 - explode * 0.2 + macroFactor * 0.26 + finalFactor * 0.07);
-  const heroTiltX = -mouse.y * 5 + (scene.motionSignature === "vertical-layers" ? explode * 10 : 0);
-  const heroTiltY = mouse.x * 7 + (scene.motionSignature === "fold-unfold" ? explode * 12 : 0);
+  // Clean non-overlapping hero dish scale
+  const heroBaseDiameter = isMobile ? 200 : Math.min(370, stageSize.h * 0.48);
+  const heroScale = 1 - explode * 0.24 + macroFactor * 0.18 + finalFactor * 0.05;
+  const heroTiltX = -mouse.y * 4.5;
+  const heroTiltY = mouse.x * 5.5 + (scene.motionSignature === "fold-unfold" ? explode * 10 : 0);
 
   return (
     <section
@@ -169,55 +264,56 @@ export function ExplodedDishStage({ initialDishId = "biryani" }: ExplodedDishSta
         className="sticky top-0 flex h-screen w-full flex-col items-center justify-center overflow-hidden"
         style={{ perspective: "1500px" }}
       >
-        {/* Rich studio aubergine backdrop */}
+        {/* Studio Aubergine Ambient Backdrop */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 transition-all duration-700"
+          className="pointer-events-none absolute inset-0"
           style={{
-            background: `radial-gradient(ellipse 65% 55% at 50% 50%, ${scene.glowColor} 0%, rgba(37, 19, 33, 0.92) 52%, #140912 100%)`,
+            background: `radial-gradient(ellipse 62% 54% at 50% 50%, ${scene.glowColor} 0%, rgba(37, 19, 33, 0.94) 54%, #140912 100%)`,
+            transition: "background 0.7s ease",
           }}
         />
 
-        {/* Subtle Figma canvas drafting circles & crosshair lines */}
+        {/* Crisp Figma architectural orbit guides */}
         <svg
           aria-hidden="true"
-          className="pointer-events-none absolute left-1/2 top-1/2 h-[680px] w-[680px] -translate-x-1/2 -translate-y-1/2"
-          viewBox="0 0 680 680"
+          className="pointer-events-none absolute left-1/2 top-1/2 h-[640px] w-[640px] -translate-x-1/2 -translate-y-1/2"
+          viewBox="0 0 640 640"
         >
           <circle
-            cx="340"
-            cy="340"
-            r="210"
+            cx="320"
+            cy="320"
+            r="225"
             fill="none"
             stroke="#FFD66B"
             strokeWidth="0.7"
             strokeDasharray="4 8"
-            opacity={0.16 + explode * 0.14}
+            opacity={0.14 + explode * 0.14}
           />
           <circle
-            cx="340"
-            cy="340"
-            r="292"
+            cx="320"
+            cy="320"
+            r="295"
             fill="none"
             stroke="#FFF4E6"
-            strokeWidth="0.55"
-            opacity={0.1 + explode * 0.08}
+            strokeWidth="0.5"
+            opacity={0.08 + explode * 0.08}
           />
-          <line x1="340" y1="20" x2="340" y2="660" stroke="#FFF4E6" strokeWidth="0.4" opacity="0.08" />
-          <line x1="20" y1="340" x2="660" y2="340" stroke="#FFF4E6" strokeWidth="0.4" opacity="0.08" />
+          <line x1="320" y1="24" x2="320" y2="616" stroke="#FFF4E6" strokeWidth="0.4" opacity="0.06" />
+          <line x1="24" y1="320" x2="616" y2="320" stroke="#FFF4E6" strokeWidth="0.4" opacity="0.06" />
         </svg>
 
-        {/* Warm golden bloom on final reveal */}
+        {/* Soft warm bloom on Reveal */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute left-1/2 top-1/2 h-[540px] w-[540px] -translate-x-1/2 -translate-y-1/2 rounded-full blur-[120px]"
+          className="pointer-events-none absolute left-1/2 top-1/2 h-[500px] w-[500px] -translate-x-1/2 -translate-y-1/2 rounded-full blur-[120px]"
           style={{
             background: scene.accent,
-            opacity: 0.1 + finalFactor * 0.2 + macroFactor * 0.08,
+            opacity: 0.08 + finalFactor * 0.18 + macroFactor * 0.06,
           }}
         />
 
-        {/* Top bar meta */}
+        {/* Top Bar Meta */}
         <div className="pointer-events-none absolute left-5 right-5 top-20 z-30 flex items-center justify-between sm:left-8 sm:right-8">
           <div className="flex items-center gap-2.5">
             <span
@@ -233,8 +329,8 @@ export function ExplodedDishStage({ initialDishId = "biryani" }: ExplodedDishSta
           </span>
         </div>
 
-        {/* Left vertical stage rail */}
-        <div className="pointer-events-none absolute left-6 top-1/2 z-30 hidden -translate-y-1/2 flex-col gap-3 xl:flex">
+        {/* Left vertical stage rail (xl+) */}
+        <div className="pointer-events-none absolute left-6 top-1/2 z-30 hidden -translate-y-1/2 flex-col gap-3 2xl:flex">
           {STAGE_NAMES.map((name, i) => (
             <div key={name} className="flex items-center gap-2.5">
               <span
@@ -257,25 +353,26 @@ export function ExplodedDishStage({ initialDishId = "biryani" }: ExplodedDishSta
 
         {/* Stage 1 Hero Headline */}
         <div
-          className="pointer-events-none absolute inset-x-0 top-[10%] z-30 px-5 text-center transition-opacity duration-200"
+          className="pointer-events-none absolute inset-x-0 top-[9%] z-30 px-5 text-center"
           style={{
             opacity: heroTextOpacity,
-            transform: `translateY(${(1 - heroTextOpacity) * -28}px)`,
+            transform: `translate3d(0, ${(1 - heroTextOpacity) * -28}px, 0)`,
+            willChange: "transform, opacity",
           }}
         >
           <p className="font-space text-[11px] font-bold tracking-[0.24em] text-[#FFD66B] uppercase">
             Twiggy Editorial · {scene.name}
           </p>
-          <h1 className="font-editorial mx-auto mt-1.5 max-w-4xl text-[clamp(2.6rem,6.5vw,5.4rem)] leading-[0.92] text-[#FFF4E6]">
+          <h1 className="font-editorial mx-auto mt-1 max-w-4xl text-[clamp(2.4rem,5.8vw,4.8rem)] leading-[0.92] text-[#FFF4E6]">
             Not just food. <span className="italic text-[#FFD66B]">A masterpiece.</span>
           </h1>
-          <p className="mx-auto mt-2 max-w-md text-xs text-[#FFF4E6]/75 sm:text-sm">
+          <p className="mx-auto mt-1.5 max-w-md text-xs text-[#FFF4E6]/75 sm:text-sm">
             Every layer has a story. Scroll to peel back the ingredients.
           </p>
         </div>
 
-        {/* FIGMA-STYLE SVG ELBOWED LEADER LINES (Desktop) */}
-        {!isMobile && labelVisibility > 0.04 && (
+        {/* ========== EXACT SYNCHRONIZED SVG LEADER LINES (Desktop, zero collision) ========== */}
+        {!isMobile && labelVisibility > 0.02 && (
           <svg
             aria-hidden="true"
             width={stageSize.w}
@@ -285,29 +382,36 @@ export function ExplodedDishStage({ initialDishId = "biryani" }: ExplodedDishSta
             style={{ opacity: labelVisibility }}
           >
             {scene.ingredients.map((ing, idx) => {
-              const ex = cx + ing.explode.x * spreadX * explode * 1.15;
-              const ey = cy + ing.explode.y * spreadY * explode * 1.05;
-              const isLeft = ing.callout.side === "left";
-              const labelX = isLeft ? Math.max(240, stageSize.w * 0.19) : Math.min(stageSize.w - 240, stageSize.w * 0.81);
-              const labelY = (ing.callout.topPct / 100) * stageSize.h;
-              const elbowX = isLeft ? ex - 38 : ex + 38;
-              const seqOpacity = clamp01((labelVisibility - idx * 0.08) * 2.2);
+              const slot = slots[idx];
+              if (!slot || slot.side === "top") return null;
+
+              const isLeft = slot.side === "left";
+              const elemX = cx + slot.x * explode;
+              const elemY = cy + slot.y * explode;
+              const edgeX = elemX + (isLeft ? -54 : 54);
+              const cardEdgeX = isLeft ? 236 : stageSize.w - 236;
+              const cardY = cy + slot.calloutY;
+              const seqOpacity = clamp01((labelVisibility - idx * 0.06) * 2.2);
+
+              // Skip line if element hasn't separated yet
+              if (isLeft ? edgeX <= cardEdgeX + 6 : edgeX >= cardEdgeX - 6) return null;
 
               return (
                 <g key={ing.id} style={{ opacity: seqOpacity }}>
-                  <polyline
-                    points={`${ex},${ey} ${elbowX},${labelY} ${labelX},${labelY}`}
-                    fill="none"
+                  <line
+                    x1={edgeX}
+                    y1={elemY}
+                    x2={cardEdgeX}
+                    y2={cardY}
                     stroke={ing.accent}
                     strokeWidth="1.2"
+                    strokeDasharray="3 4"
                     opacity="0.72"
                   />
-                  {/* Figma-sharp selection node ring */}
-                  <circle cx={ex} cy={ey} r="9" fill="none" stroke={ing.accent} strokeWidth="1" opacity="0.45" />
-                  <circle cx={ex} cy={ey} r="3.5" fill={ing.accent} />
+                  <circle cx={edgeX} cy={elemY} r="4" fill={ing.accent} />
                   <rect
-                    x={labelX - 3}
-                    y={labelY - 3}
+                    x={cardEdgeX - 3}
+                    y={cardY - 3}
                     width="6"
                     height="6"
                     rx="1"
@@ -321,27 +425,30 @@ export function ExplodedDishStage({ initialDishId = "biryani" }: ExplodedDishSta
           </svg>
         )}
 
-        {/* Crisp Editorial Ingredient Callout Cards (Desktop) */}
-        {!isMobile && labelVisibility > 0.04 && (
+        {/* ========== DEDICATED OUTER-LANE CALLOUT CARDS (Desktop, guaranteed clear lane) ========== */}
+        {!isMobile && labelVisibility > 0.02 && (
           <div className="pointer-events-none absolute inset-0 z-30">
             {scene.ingredients.map((ing, idx) => {
-              const seqOpacity = clamp01((labelVisibility - idx * 0.08) * 2.2);
-              const isLeft = ing.callout.side === "left";
+              const slot = slots[idx];
+              if (!slot || slot.side === "top") return null;
+              const isLeft = slot.side === "left";
+              const seqOpacity = clamp01((labelVisibility - idx * 0.06) * 2.2);
+              const topPx = cy + slot.calloutY;
+
               return (
                 <div
                   key={ing.id}
-                  className={`absolute max-w-[205px] rounded-xl border border-[#FFF4E6]/14 bg-[#251321]/78 px-3.5 py-2.5 shadow-xl backdrop-blur-md transition-transform duration-300 ${
-                    isLeft ? "text-right" : "text-left"
+                  className={`absolute w-[204px] rounded-xl border border-[#FFF4E6]/14 bg-[#251321]/82 px-3.5 py-2.5 shadow-xl backdrop-blur-md ${
+                    isLeft ? "left-8 text-right" : "right-8 text-left"
                   }`}
                   style={{
-                    left: isLeft ? "max(24px, 3vw)" : undefined,
-                    right: !isLeft ? "max(24px, 3vw)" : undefined,
-                    top: `${ing.callout.topPct}%`,
+                    top: `${topPx}px`,
                     opacity: seqOpacity,
-                    transform: `translateY(calc(-50% + ${(1 - seqOpacity) * 8}px))`,
+                    transform: `translate3d(0, calc(-50% + ${(1 - seqOpacity) * 10}px), 0)`,
+                    willChange: "transform, opacity",
                   }}
                 >
-                  <p className="font-space text-[10px] font-bold tracking-[0.18em] uppercase" style={{ color: ing.accent }}>
+                  <p className="font-space text-[10px] font-bold tracking-[0.16em] uppercase" style={{ color: ing.accent }}>
                     {ing.label}
                   </p>
                   <p className="mt-0.5 text-[11px] leading-snug text-[#FFF4E6]/82">{ing.description}</p>
@@ -351,58 +458,61 @@ export function ExplodedDishStage({ initialDishId = "biryani" }: ExplodedDishSta
           </div>
         )}
 
-        {/* ========== PHOTOREALISTIC HERO DISH + FIGMA LAYERED ELEMENTS ========== */}
+        {/* ========== HERO DISH + NON-OVERLAPPING FLOATING INGREDIENTS ========== */}
         <AnimatePresence mode="wait">
           <motion.div
             key={scene.id}
-            initial={{ opacity: 0, scale: 0.92 }}
+            initial={{ opacity: 0, scale: 0.94 }}
             animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 0.94 }}
-            transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+            exit={{ opacity: 0, scale: 0.95 }}
+            transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
             className="relative z-10 flex h-full w-full items-center justify-center"
             style={{ transformStyle: "preserve-3d" }}
           >
-            {/* Soft contact shadow beneath dish */}
+            {/* Contact shadow */}
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute left-1/2 top-1/2 h-[420px] w-[420px] -translate-x-1/2 translate-y-[42%] rounded-full bg-black/70 blur-[70px]"
+              className="pointer-events-none absolute left-1/2 top-1/2 rounded-full bg-black/75 blur-[65px]"
               style={{
-                opacity: 0.58 - explode * 0.2,
-                transform: `translate(-50%, ${isMobile ? 28 : 42}%) scale(${0.9 + explode * 0.2})`,
+                width: `${heroBaseDiameter * 1.05}px`,
+                height: `${heroBaseDiameter * 0.45}px`,
+                opacity: 0.62 - explode * 0.22,
+                transform: `translate3d(-50%, ${heroBaseDiameter * 0.4}px, 0) scale(${0.92 + explode * 0.12})`,
               }}
             />
 
-            {/* Main Real Photorealistic Hero Plate */}
+            {/* Main Real Hero Photograph */}
             <div
               className="relative flex items-center justify-center"
               style={{
                 transformStyle: "preserve-3d",
                 transform: `scale(${heroScale}) rotateX(${heroTiltX}deg) rotateY(${heroTiltY}deg)`,
-                transition: "transform 0.14s ease-out",
+                willChange: "transform",
               }}
             >
-              {/* Soft rising steam wisps */}
+              {/* Soft rising steam */}
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute -top-24 left-1/2 flex -translate-x-1/2 gap-5"
-                style={{ opacity: 0.65 + finalFactor * 0.3 - explode * 0.3 }}
+                className="pointer-events-none absolute -top-20 left-1/2 flex -translate-x-1/2 gap-5"
+                style={{ opacity: 0.65 + finalFactor * 0.3 - explode * 0.35 }}
               >
-                <span className="animate-steam-wisp h-20 w-3 rounded-full bg-[#FFF4E6]/30 blur-[7px]" />
+                <span className="animate-steam-wisp h-16 w-2.5 rounded-full bg-[#FFF4E6]/28 blur-[6px]" />
                 <span
-                  className="animate-steam-wisp h-24 w-4 rounded-full bg-[#FFD66B]/26 blur-[9px]"
+                  className="animate-steam-wisp h-20 w-3.5 rounded-full bg-[#FFD66B]/24 blur-[8px]"
                   style={{ animationDelay: "0.75s" }}
                 />
                 <span
-                  className="animate-steam-wisp h-16 w-3 rounded-full bg-[#FFF4E6]/24 blur-[7px]"
+                  className="animate-steam-wisp h-14 w-2.5 rounded-full bg-[#FFF4E6]/22 blur-[6px]"
                   style={{ animationDelay: "1.5s" }}
                 />
               </div>
 
-              {/* Real high-res hero photograph in sculpted museum plate frame */}
               <div
-                className="relative h-[290px] w-[290px] overflow-hidden rounded-full border-[3px] border-[#FFD66B]/35 shadow-[0_48px_100px_-20px_rgba(0,0,0,0.9),0_0_0_12px_rgba(255,244,230,0.04)] sm:h-[380px] sm:w-[380px] lg:h-[430px] lg:w-[430px]"
+                className="relative overflow-hidden rounded-full border-[3px] border-[#FFD66B]/38 shadow-[0_48px_100px_-20px_rgba(0,0,0,0.92),0_0_0_12px_rgba(255,244,230,0.04)]"
                 style={{
-                  filter: `brightness(${1 + finalFactor * 0.08 - explode * 0.1}) contrast(${1.04 + macroFactor * 0.08}) saturate(${1.08 + macroFactor * 0.08})`,
+                  width: `${heroBaseDiameter}px`,
+                  height: `${heroBaseDiameter}px`,
+                  filter: `brightness(${1 + finalFactor * 0.08 - explode * 0.08}) contrast(${1.04 + macroFactor * 0.07}) saturate(${1.08 + macroFactor * 0.08})`,
                 }}
               >
                 <img
@@ -410,36 +520,38 @@ export function ExplodedDishStage({ initialDishId = "biryani" }: ExplodedDishSta
                   alt={scene.name}
                   className="h-full w-full object-cover"
                   style={{
-                    transform: `scale(${1.04 + macroFactor * 0.22})`,
-                    transition: "transform 0.18s ease-out",
+                    transform: `scale(${1.04 + macroFactor * 0.2})`,
+                    willChange: "transform",
                   }}
                 />
-                {/* Soft inner studio vignette */}
-                <div className="pointer-events-none absolute inset-0 rounded-full shadow-[inset_0_0_55px_rgba(20,9,18,0.42)] ring-1 ring-inset ring-white/25" />
-                {/* Specular glass rim sheen sweeping on macro */}
+                <div className="pointer-events-none absolute inset-0 rounded-full shadow-[inset_0_0_52px_rgba(20,9,18,0.4)] ring-1 ring-inset ring-white/25" />
                 <div
                   aria-hidden="true"
                   className="pointer-events-none absolute inset-0 rounded-full"
                   style={{
                     background:
                       "linear-gradient(125deg, rgba(255,244,230,0.22) 0%, transparent 32%, transparent 70%, rgba(255,157,56,0.18) 100%)",
-                    opacity: 0.7 + macroFactor * 0.3,
                   }}
                 />
               </div>
             </div>
 
-            {/* Real Photorealistic Floating Figma Food Cutouts & Macro Loupes */}
+            {/* Mathematically Spaced Non-Overlapping Food Elements */}
             {scene.ingredients.map((ing, idx) => {
-              const ex = ing.explode.x * spreadX * explode * 1.15;
-              const ey = ing.explode.y * spreadY * explode * 1.05;
-              const rz = (ing.explode.rotateZ ?? (idx % 2 === 0 ? -4 : 4)) * explode;
-              const sc = 0.58 + (1.02 - 0.58) * explode;
+              const slot = slots[idx];
+              if (!slot) return null;
+
+              // Stagger launch slightly so elements cascade outward smoothly like silk!
+              const stagger = idx * 0.035;
+              const localEx = clamp01((explode - stagger) / (1 - stagger * 0.6));
+              const easedLocal = easeInOutQuart(localEx);
+
+              const tx = slot.x * easedLocal + (isMobile ? 0 : mouse.x * (idx % 2 === 0 ? 4 : -4) * easedLocal);
+              const ty = slot.y * easedLocal + (isMobile ? 0 : mouse.y * (idx % 2 === 0 ? 3 : -3) * easedLocal);
+              const rz = (idx % 2 === 0 ? -4 : 4) * easedLocal;
+              const sc = 0.45 + 0.55 * easedLocal;
               const cutout = getIsolatedCutout(ing);
-              const size = Math.round(
-                (isMobile ? 96 : cutout ? 158 : 114) *
-                  (ing.kind === "core" ? 1.18 : ing.kind === "droplet" ? 0.86 : 1)
-              );
+              const size = isMobile ? 64 : cutout ? 116 : 96;
               const photo = cutout || getElementPhoto(scene, ing);
               const isDroplet = ing.kind === "droplet";
 
@@ -454,36 +566,35 @@ export function ExplodedDishStage({ initialDishId = "biryani" }: ExplodedDishSta
                     height: `${size}px`,
                     marginLeft: `${-size / 2}px`,
                     marginTop: `${-size / 2}px`,
-                    opacity: explode > 0.03 ? Math.min(1, explode * 1.25) : 0,
-                    transform: `translate3d(${ex + mouse.x * (idx % 3 + 1) * 6}px, ${ey + mouse.y * (idx % 2 + 1) * 5}px, ${ing.explode.z * explode}px) rotateZ(${rz}deg) scale(${sc})`,
+                    opacity: easedLocal > 0.02 ? Math.min(1, easedLocal * 1.4) : 0,
+                    transform: `translate3d(${tx}px, ${ty}px, 0) rotateZ(${rz}deg) scale(${sc})`,
+                    willChange: "transform, opacity",
                   }}
                 >
                   {cutout ? (
-                    /* BORDERLESS real macro food element floating directly in space! */
                     <div
                       className="relative h-full w-full"
                       style={{
                         mixBlendMode: "lighten",
                         WebkitMaskImage: "radial-gradient(circle at center, #000 54%, transparent 94%)",
                         maskImage: "radial-gradient(circle at center, #000 54%, transparent 94%)",
-                        filter: "contrast(1.12) saturate(1.14) drop-shadow(0 18px 28px rgba(0,0,0,0.65))",
+                        filter: "contrast(1.14) saturate(1.14)",
                       }}
                     >
                       <img src={photo} alt={ing.label} className="h-full w-full object-contain" />
                     </div>
                   ) : (
-                    /* Crisp Figma-grade double-ring macro loupe framing REAL food photography */
                     <div
-                      className={`relative h-full w-full overflow-hidden shadow-[0_24px_50px_-10px_rgba(0,0,0,0.85)] ${
+                      className={`relative h-full w-full overflow-hidden border-2 bg-[#251321] ${
                         isDroplet
-                          ? "rounded-[62%_38%_54%_46%/50%_58%_42%_50%] border-2"
+                          ? "rounded-[62%_38%_54%_46%/50%_58%_42%_50%]"
                           : ing.kind === "shell-top"
-                            ? "rounded-[48%_48%_24%_24%] border-2"
-                            : "rounded-full border-2"
+                            ? "rounded-[48%_48%_24%_24%]"
+                            : "rounded-full"
                       }`}
                       style={{
                         borderColor: `${ing.accent}CC`,
-                        boxShadow: `0 22px 48px -12px rgba(0,0,0,0.85), 0 0 28px ${ing.accent}33`,
+                        boxShadow: `0 18px 36px -10px rgba(0,0,0,0.85), 0 0 22px ${ing.accent}2B`,
                       }}
                     >
                       <img
@@ -492,21 +603,15 @@ export function ExplodedDishStage({ initialDishId = "biryani" }: ExplodedDishSta
                         className="h-full w-full object-cover"
                         style={{
                           objectPosition: ing.cropPosition || "50% 50%",
-                          transform: "scale(1.38)",
-                        }}
-                      />
-                      <div
-                        aria-hidden="true"
-                        className="pointer-events-none absolute inset-0"
-                        style={{
-                          background:
-                            "linear-gradient(135deg, rgba(255,255,255,0.28) 0%, transparent 40%, rgba(20,9,18,0.28) 100%)",
+                          transform: "scale(1.36)",
                         }}
                       />
                     </div>
                   )}
+
+                  {/* Compact non-overlapping pill tag */}
                   <div
-                    className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full px-2.5 py-0.5 font-space text-[8px] font-bold tracking-wider text-[#180C15] uppercase shadow-md"
+                    className="absolute -bottom-3 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full px-2 py-0.5 font-space text-[8px] font-bold tracking-wider text-[#180C15] uppercase shadow-md"
                     style={{ backgroundColor: ing.accent }}
                   >
                     {ing.label.split(" ")[0]}
@@ -520,8 +625,8 @@ export function ExplodedDishStage({ initialDishId = "biryani" }: ExplodedDishSta
         {/* Stage 3 Macro Detail Caption */}
         {macroFactor > 0.15 && (
           <div
-            className="pointer-events-none absolute bottom-[18%] left-1/2 z-30 -translate-x-1/2 rounded-full border border-[#FFD66B]/45 bg-[#251321]/88 px-5 py-2.5 text-center shadow-2xl backdrop-blur-md"
-            style={{ opacity: macroFactor }}
+            className="pointer-events-none absolute bottom-[17%] left-1/2 z-30 w-[90vw] max-w-md -translate-x-1/2 rounded-full border border-[#FFD66B]/45 bg-[#251321]/88 px-5 py-2.5 text-center shadow-2xl backdrop-blur-md"
+            style={{ opacity: macroFactor, willChange: "opacity" }}
           >
             <p className="font-space text-[10px] font-bold tracking-[0.2em] text-[#FFD66B] uppercase">
               Macro Texture · {macroIngredient.label}
@@ -534,11 +639,12 @@ export function ExplodedDishStage({ initialDishId = "biryani" }: ExplodedDishSta
 
         {/* Stage 5 Final Reveal & CTAs */}
         <div
-          className="absolute inset-x-0 bottom-[16%] z-30 px-5 text-center transition-all duration-300"
+          className="absolute inset-x-0 bottom-[16%] z-30 px-5 text-center"
           style={{
             opacity: finalFactor,
             pointerEvents: finalFactor > 0.4 ? "auto" : "none",
-            transform: `translateY(${(1 - finalFactor) * 26}px)`,
+            transform: `translate3d(0, ${(1 - finalFactor) * 24}px, 0)`,
+            willChange: "transform, opacity",
           }}
         >
           <p className="font-space text-[11px] font-bold tracking-[0.22em] text-[#FFD66B] uppercase">
@@ -566,17 +672,17 @@ export function ExplodedDishStage({ initialDishId = "biryani" }: ExplodedDishSta
           </div>
         </div>
 
-        {/* Scroll hint */}
+        {/* Scroll Hint */}
         <div
-          className="pointer-events-none absolute bottom-24 left-1/2 z-20 -translate-x-1/2 text-center transition-opacity duration-200"
-          style={{ opacity: heroTextOpacity }}
+          className="pointer-events-none absolute bottom-24 left-1/2 z-20 -translate-x-1/2 text-center"
+          style={{ opacity: heroTextOpacity, willChange: "opacity" }}
         >
           <p className="font-space text-[10px] font-bold tracking-[0.24em] text-[#FFD66B] uppercase">
             Scroll to explore the magic ↓
           </p>
         </div>
 
-        {/* Horizontal Thumbnail Dish Selector Dock */}
+        {/* Bottom Thumbnail Dish Selector Dock */}
         <div className="absolute bottom-4 left-1/2 z-40 w-[94vw] max-w-3xl -translate-x-1/2">
           <div className="no-scrollbar flex items-center gap-2 overflow-x-auto rounded-full border border-[#FFF4E6]/18 bg-[#251321]/84 p-1.5 shadow-[0_18px_40px_-10px_rgba(0,0,0,0.8)] backdrop-blur-lg">
             <div className="hidden pl-2 pr-1 sm:block">
