@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.next/
+.env
+.env.local
+*.db
+*.db-journal
+*.sqlite
+coverage/
+twiggy_genie_v1.zip
+dataset_raw/
+.DS_Store
