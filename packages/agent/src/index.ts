@@ -147,7 +147,11 @@ function getConfiguredLlmProvider(): { name: string; model: unknown } | null {
     const google = createGoogleGenerativeAI({
       apiKey: process.env.GEMINI_API_KEY || process.env.GOOGLE_GENERATIVE_AI_API_KEY,
     });
-    return { name: "gemini", model: google(process.env.GEMINI_MODEL || "gemini-3.8-flash") };
+    const rawGeminiModel = (process.env.GEMINI_MODEL || "").trim();
+    const retiredGemini = ["gemini-2.0-flash", "gemini-2.0-flash-exp", "gemini-2.5-flash", "gemini-1.5-flash"];
+    const geminiModel =
+      !rawGeminiModel || retiredGemini.includes(rawGeminiModel) ? "gemini-3.8-flash" : rawGeminiModel;
+    return { name: "gemini", model: google(geminiModel) };
   }
 
   if ((pref === "auto" || pref === "openai") && process.env.OPENAI_API_KEY) {
