@@ -14,6 +14,9 @@ export const MEDIA = {
   dessert: "/images/dish-dessert.jpg",
   thali: "/images/dish-thali.jpg",
   chinese: "/images/dish-chinese.jpg",
+  ingRice: "/images/ing-rice.jpg",
+  ingHerbs: "/images/ing-herbs.jpg",
+  ingPaneer: "/images/ing-paneer.jpg",
 } as const;
 
 export const COLLAGE_DISHES = [
