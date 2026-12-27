@@ -147,7 +147,7 @@ function getConfiguredLlmProvider(): { name: string; model: unknown } | null {
     const google = createGoogleGenerativeAI({
       apiKey: process.env.GEMINI_API_KEY || process.env.GOOGLE_GENERATIVE_AI_API_KEY,
     });
-    return { name: "gemini", model: google(process.env.GEMINI_MODEL || "gemini-flash-latest") };
+    return { name: "gemini", model: google(process.env.GEMINI_MODEL || "gemini-3.8-flash") };
   }
 
   if ((pref === "auto" || pref === "openai") && process.env.OPENAI_API_KEY) {

@@ -106,7 +106,7 @@ Used directly inside the **Figma-style exploded ingredient scroll stage** with `
 
 ### 2. Genie AI Agent (`@twiggy/agent`)
 - **Same MCP Tools as External Clients:** Connects over `InMemoryTransport` directly to the authentic per-user `McpServer` — **zero duplicated ordering logic**.
-- **Multi-Provider LLM Support (Vercel AI SDK):** Configurable `GEMINI_API_KEY` (default **`gemini-flash-latest`**), `OPENAI_API_KEY`, `GROQ_API_KEY`, or `OPENROUTER_API_KEY`.
+- **Multi-Provider LLM Support (Vercel AI SDK):** Configurable `GEMINI_API_KEY` (default **`gemini-3.8-flash`**), `OPENAI_API_KEY`, `GROQ_API_KEY`, or `OPENROUTER_API_KEY`.
 - **Automatic Graceful Fallback:** Built-in deterministic **`local-mcp-agent`** runs when no cloud key is set *or* automatically activates if a cloud LLM hits 404/429/transient errors — zero demo downtime.
 - **Conversational Intelligence:** Intent & constraint extraction (city, cuisine, diet, allergens, price, spice, ETA), multi-turn edits (`"make it two"`, `"add one more"`, `"remove that"`, `"swap for something less spicy"`), **Hinglish support** (`"kuch spicy veg chahiye"`, `"mera order kahan hai"`, `"ek aur"`, `"hatao"`, `"order cancel karo"`), **"order my usual"** preference memory, single concise clarifying questions on ambiguity, and strict refusal of vague confirmations like `"looks good"`.
 
@@ -396,7 +396,7 @@ SIMULATOR_INTERVAL_MS=8000
 # Optional LLM (default: built-in local MCP engine if unset)
 GENIE_PROVIDER=gemini
 GEMINI_API_KEY=<your-gemini-api-key>
-GEMINI_MODEL=gemini-flash-latest
+GEMINI_MODEL=gemini-3.8-flash
 ```
 
 ---
