@@ -147,7 +147,7 @@ function getConfiguredLlmProvider(): { name: string; model: unknown } | null {
     const google = createGoogleGenerativeAI({
       apiKey: process.env.GEMINI_API_KEY || process.env.GOOGLE_GENERATIVE_AI_API_KEY,
     });
-    return { name: "gemini", model: google(process.env.GEMINI_MODEL || "gemini-2.0-flash") };
+    return { name: "gemini", model: google(process.env.GEMINI_MODEL || "gemini-flash-latest") };
   }
 
   if ((pref === "auto" || pref === "openai") && process.env.OPENAI_API_KEY) {
@@ -1319,34 +1319,47 @@ export async function runGenieAgent(
       { role: "user" as const, content: message },
     ];
 
-    const result = await generateText({
-      model: llm.model as Parameters<typeof generateText>[0]["model"],
-      system: systemPrompt,
-      messages,
-      tools: aiTools,
-      maxSteps: 6,
-    });
+    try {
+      const result = await generateText({
+        model: llm.model as Parameters<typeof generateText>[0]["model"],
+        system: systemPrompt,
+        messages,
+        tools: aiTools,
+        maxSteps: 6,
+      });
 
-    const reply = result.text || "Done! Let me know what you'd like to do next.";
-    onEvent?.({ type: "text_delta", payload: { text: reply } });
+      const reply = result.text || "Done! Let me know what you'd like to do next.";
+      onEvent?.({ type: "text_delta", payload: { text: reply } });
 
-    return {
-      reply,
-      toolTraces: traces,
-      cards,
-      context: ctx,
-      provider: llm.name,
-      tokenEstimate: {
-        input: result.usage?.promptTokens ?? Math.ceil(message.length / 4),
-        output: result.usage?.completionTokens ?? Math.ceil(reply.length / 4),
-      },
-      latencyMs: Date.now() - startMs,
-      askedClarifyingQuestion: reply.includes("?"),
-      awaitingConfirmation: Boolean(ctx.awaitingConfirmation),
-      awaitingHighValueApproval: Boolean(ctx.awaitingHighValueApproval),
-      placedOrderId: ctx.lastOrderId,
-      errors: traces.filter((t) => t.status === "error").map((t) => t.summary || "tool error"),
-    };
+      return {
+        reply,
+        toolTraces: traces,
+        cards,
+        context: ctx,
+        provider: llm.name,
+        tokenEstimate: {
+          input: result.usage?.promptTokens ?? Math.ceil(message.length / 4),
+          output: result.usage?.completionTokens ?? Math.ceil(reply.length / 4),
+        },
+        latencyMs: Date.now() - startMs,
+        askedClarifyingQuestion: reply.includes("?"),
+        awaitingConfirmation: Boolean(ctx.awaitingConfirmation),
+        awaitingHighValueApproval: Boolean(ctx.awaitingHighValueApproval),
+        placedOrderId: ctx.lastOrderId,
+        errors: traces.filter((t) => t.status === "error").map((t) => t.summary || "tool error"),
+      };
+    } catch (llmErr) {
+      console.warn(
+        `[agent] Cloud provider '${llm.name}' failed (${llmErr instanceof Error ? llmErr.message : String(llmErr)}). Falling back gracefully to local-mcp-agent.`
+      );
+      const localFallback = await runLocalMcpAgent(user, message, prevCtx, client, onEvent);
+      onEvent?.({ type: "text_delta", payload: { text: localFallback.reply } });
+      return {
+        ...localFallback,
+        provider: `local-mcp-agent (fallback from ${llm.name})`,
+        latencyMs: Date.now() - startMs,
+      };
+    }
   } finally {
     await close();
   }
