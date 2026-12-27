@@ -1,11 +1,29 @@
 @import "tailwindcss";
 
+@theme inline {
+  --color-aubergine: #251321;
+  --color-aubergine-light: #381e32;
+  --color-tomato: #f04b32;
+  --color-mango: #ff9d38;
+  --color-cream: #fff4e6;
+  --color-cream-soft: #fff9f2;
+  --color-butter: #ffd66b;
+  --color-leaf: #6d9d57;
+  --color-charcoal: #211f1e;
+
+  --font-sans: var(--font-dm-sans), "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-display: var(--font-display), "Instrument Serif", Georgia, serif;
+  --font-space: var(--font-mono-ui), "Space Grotesk", sans-serif;
+}
+
 :root {
-  --brand-orange: #f97316;
-  --brand-orange-dark: #ea580c;
-  --brand-charcoal: #1c1917;
-  --surface-cream: #fffbf5;
-  --surface-card: #ffffff;
+  --aubergine: #251321;
+  --tomato: #f04b32;
+  --mango: #ff9d38;
+  --cream: #fff4e6;
+  --butter: #ffd66b;
+  --leaf: #6d9d57;
+  --charcoal: #211f1e;
 }
 
 * {
@@ -14,16 +32,35 @@
 
 html,
 body {
-  height: 100%;
   margin: 0;
   padding: 0;
-  background: var(--surface-cream);
-  color: var(--brand-charcoal);
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  background-color: var(--cream);
+  color: var(--aubergine);
+  overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
 }
 
-/* Custom crisp scrollbars */
+/* Subtle editorial paper grain overlay */
+.grain-overlay::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 50;
+  opacity: 0.028;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+.font-editorial {
+  font-family: var(--font-display), "Instrument Serif", Georgia, serif;
+  letter-spacing: -0.02em;
+}
+
+.font-space {
+  font-family: var(--font-mono-ui), "Space Grotesk", sans-serif;
+}
+
+/* Crisp custom scrollbars */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -32,85 +69,80 @@ body {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: #e7e5e4;
+  background: rgba(37, 19, 33, 0.16);
   border-radius: 999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #d6d3d1;
+  background: rgba(240, 75, 50, 0.45);
 }
 
-/* ========== Unique AI Food & Genie Animations ========== */
+/* Hide scrollbars on horizontal editorial carousels */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
 
-@keyframes genieFloat {
+/* ========== Cinematic Motion Keyframes ========== */
+
+@keyframes slowKenBurns {
+  0% {
+    transform: scale(1.02) translate3d(0, 0, 0);
+  }
+  50% {
+    transform: scale(1.09) translate3d(-1.5%, -1%, 0);
+  }
+  100% {
+    transform: scale(1.02) translate3d(0, 0, 0);
+  }
+}
+
+@keyframes floatGentle {
   0%, 100% {
     transform: translateY(0px) rotate(0deg);
   }
   50% {
-    transform: translateY(-10px) rotate(4deg);
+    transform: translateY(-10px) rotate(2deg);
   }
 }
 
-@keyframes genieFloatAlt {
+@keyframes steamWisp {
+  0% {
+    opacity: 0;
+    transform: translateY(10px) scaleX(0.9);
+  }
+  35% {
+    opacity: 0.6;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-32px) scaleX(1.3);
+  }
+}
+
+@keyframes marqueeScroll {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes orbBreathe {
   0%, 100% {
-    transform: translateY(0px) rotate(0deg);
+    transform: scale(1) rotate(0deg);
+    filter: hue-rotate(0deg);
   }
   50% {
-    transform: translateY(9px) rotate(-5deg);
+    transform: scale(1.06) rotate(4deg);
+    filter: hue-rotate(10deg);
   }
 }
 
-@keyframes genieOrbPulse {
-  0%, 100% {
-    box-shadow: 0 0 0 0 rgba(249, 115, 22, 0.35), 0 12px 30px -8px rgba(234, 88, 12, 0.45);
-    transform: scale(1);
-  }
-  50% {
-    box-shadow: 0 0 0 12px rgba(249, 115, 22, 0), 0 18px 36px -6px rgba(234, 88, 12, 0.55);
-    transform: scale(1.03);
-  }
-}
-
-@keyframes steamRise {
-  0% {
-    opacity: 0;
-    transform: translateY(6px) scaleX(0.9);
-  }
-  40% {
-    opacity: 0.7;
-  }
-  100% {
-    opacity: 0;
-    transform: translateY(-18px) scaleX(1.25);
-  }
-}
-
-@keyframes foodTrailPop {
-  0% {
-    opacity: 0;
-    transform: translate(-50%, -50%) scale(0.4) rotate(0deg);
-  }
-  20% {
-    opacity: 0.95;
-    transform: translate(-50%, -50%) scale(1.1) rotate(var(--r, 12deg));
-  }
-  100% {
-    opacity: 0;
-    transform: translate(calc(-50% + var(--dx, 0px)), calc(-50% + var(--dy, -40px))) scale(0.55) rotate(calc(var(--r, 12deg) * 2));
-  }
-}
-
-@keyframes cardReveal {
-  0% {
-    opacity: 0;
-    transform: translateY(10px) scale(0.985);
-  }
-  100% {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
-
-@keyframes shimmerSlide {
+@keyframes shimmerLine {
   0% {
     background-position: -200% 0;
   }
@@ -119,12 +151,18 @@ body {
   }
 }
 
-@keyframes spiceFlicker {
-  0%, 100% {
-    transform: scale(1) rotate(0deg);
+@keyframes foodSparkPop {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.4) rotate(0deg);
   }
-  50% {
-    transform: scale(1.15) rotate(-6deg);
+  20% {
+    opacity: 0.9;
+    transform: translate(-50%, -50%) scale(1.05) rotate(var(--r, 12deg));
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(-50% + var(--dx, 0px)), calc(-50% + var(--dy, -36px))) scale(0.5) rotate(calc(var(--r, 12deg) * 1.8));
   }
 }
 
@@ -139,69 +177,77 @@ body {
   }
 }
 
-.animate-genie-float {
-  animation: genieFloat 4.8s ease-in-out infinite;
+.animate-ken-burns {
+  animation: slowKenBurns 22s ease-in-out infinite;
 }
 
-.animate-genie-float-alt {
-  animation: genieFloatAlt 5.6s ease-in-out infinite;
+.animate-float-gentle {
+  animation: floatGentle 5.5s ease-in-out infinite;
 }
 
-.animate-genie-orb {
-  animation: genieOrbPulse 2.8s ease-in-out infinite;
+.animate-steam-wisp {
+  animation: steamWisp 3s ease-out infinite;
 }
 
-.animate-steam {
-  animation: steamRise 2.4s ease-out infinite;
+.animate-marquee {
+  animation: marqueeScroll 32s linear infinite;
 }
 
-.animate-card-reveal {
-  animation: cardReveal 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+.animate-marquee:hover {
+  animation-play-state: paused;
 }
 
-.animate-spice-flicker {
-  animation: spiceFlicker 1.6s ease-in-out infinite;
+.animate-orb-breathe {
+  animation: orbBreathe 4.2s ease-in-out infinite;
+}
+
+.animate-shimmer-line {
+  background: linear-gradient(90deg, #fff4e6 0%, #ffd66b 45%, #ff9d38 55%, #fff4e6 100%);
+  background-size: 200% 100%;
+  animation: shimmerLine 1.8s linear infinite;
 }
 
 .animate-live-ping {
   animation: livePing 1.6s cubic-bezier(0, 0, 0.2, 1) infinite;
 }
 
-.animate-shimmer {
-  background: linear-gradient(90deg, rgba(255, 247, 237, 0.8) 0%, rgba(254, 215, 170, 0.55) 50%, rgba(255, 247, 237, 0.8) 100%);
-  background-size: 200% 100%;
-  animation: shimmerSlide 1.8s linear infinite;
-}
-
 .food-cursor-particle {
   position: fixed;
   pointer-events: none;
-  z-index: 60;
-  font-size: 16px;
+  z-index: 55;
+  font-size: 14px;
   line-height: 1;
   user-select: none;
   will-change: transform, opacity;
-  animation: foodTrailPop 0.95s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: foodSparkPop 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
-.food-card-hover {
-  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease, border-color 0.2s ease;
+/* Editorial underline hover */
+.editorial-link {
+  position: relative;
 }
-
-.food-card-hover:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 12px 24px -10px rgba(28, 25, 23, 0.12), 0 4px 10px -4px rgba(249, 115, 22, 0.15);
+.editorial-link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -3px;
+  height: 1.5px;
+  width: 0;
+  background: #f04b32;
+  transition: width 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.editorial-link:hover::after {
+  width: 100%;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .animate-genie-float,
-  .animate-genie-float-alt,
-  .animate-genie-orb,
-  .animate-steam,
-  .animate-card-reveal,
-  .animate-spice-flicker,
+  .animate-ken-burns,
+  .animate-float-gentle,
+  .animate-steam-wisp,
+  .animate-marquee,
+  .animate-orb-breathe,
+  .animate-shimmer-line,
   .animate-live-ping,
-  .animate-shimmer,
   .food-cursor-particle {
     animation: none !important;
   }

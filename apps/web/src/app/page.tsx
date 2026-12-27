@@ -1,5 +1,5 @@
-import GenieApp from "@/components/GenieApp";
+import LandingPage from "@/components/LandingPage";
 
 export default function HomePage() {
-  return <GenieApp />;
+  return <LandingPage />;
 }
