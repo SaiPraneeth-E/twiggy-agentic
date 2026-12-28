@@ -226,7 +226,7 @@ export default function LandingPage() {
       {/* ========== HERO SECTION ========== */}
       <section
         ref={heroRef}
-        className="relative flex min-h-screen items-center overflow-hidden bg-[#251321] pt-24 pb-16 text-[#FFF4E6]"
+        className="relative flex min-h-[100svh] items-center overflow-hidden bg-[#251321] pt-20 pb-16 text-[#FFF4E6]"
       >
         {/* Full-bleed cinematic backdrop with slow Ken Burns + scroll parallax */}
         <motion.div className="absolute inset-0 z-0" style={{ y: heroBgY }}>
@@ -254,10 +254,10 @@ export default function LandingPage() {
 
         <motion.div
           style={{ opacity: heroContentOpacity }}
-          className="relative z-10 mx-auto grid w-full max-w-7xl grid-cols-1 items-center gap-12 px-5 sm:px-8 lg:grid-cols-12"
+          className="relative z-10 mx-auto grid w-full max-w-7xl grid-cols-1 items-center gap-10 px-5 sm:px-8 lg:grid-cols-12 lg:gap-14"
         >
           {/* Left Editorial Column */}
-          <div className="lg:col-span-7">
+          <div className="min-w-0 lg:col-span-7">
             <motion.div
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
@@ -273,8 +273,8 @@ export default function LandingPage() {
               </span>
             </motion.div>
 
-            {/* Word-by-word expressive Syne + Fraunces italic headline */}
-            <h1 className="font-display text-[clamp(3.1rem,7.8vw,6.4rem)] font-extrabold leading-[0.9] tracking-[-0.04em] text-[#FFF9EF]">
+            {/* Word-by-word expressive Syne + Fraunces italic headline — sized cleanly for zero clipping */}
+            <h1 className="font-display text-[clamp(2.45rem,4.9vw,4.65rem)] font-extrabold leading-[0.94] tracking-[-0.035em] text-[#FFF9EF]">
               {HERO_WORDS.map((word, idx) => (
                 <motion.span
                   key={word}
@@ -286,7 +286,9 @@ export default function LandingPage() {
                     ease: [0.22, 1, 0.36, 1],
                   }}
                   className={`mr-[0.2em] inline-block ${
-                    word === "NEW" || word === "LANGUAGE." ? "font-editorial font-normal italic text-[#FFD44D]" : ""
+                    word === "NEW" || word === "LANGUAGE."
+                      ? "font-editorial font-normal italic tracking-[-0.02em] text-[#FFD44D]"
+                      : ""
                   }`}
                 >
                   {word}
@@ -333,7 +335,7 @@ export default function LandingPage() {
               initial={{ opacity: 0, scale: 0.88 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ duration: 0.9, delay: 0.3, ease: [0.22, 1, 0.36, 1] }}
-              className="relative w-full max-w-[440px]"
+              className="relative w-full max-w-[390px]"
               style={{
                 transform: `translate3d(${mousePos.x * -10}px, ${mousePos.y * -10}px, 0)`,
                 transition: "transform 0.35s cubic-bezier(0.22, 1, 0.36, 1)",
@@ -352,56 +354,54 @@ export default function LandingPage() {
                 />
               </div>
 
-              {/* Hero dish framed with editorial rounded arch */}
-              <div className="relative overflow-hidden rounded-[2.5rem] border border-[#FFF4E6]/15 shadow-[0_32px_80px_-20px_rgba(0,0,0,0.75)]">
+              {/* Hero dish framed cleanly with risograph border & zero overlapping badges */}
+              <div className="relative overflow-hidden rounded-sm border-2 border-[#FFD44D]/65 shadow-[10px_10px_0px_#E83E26]">
                 <img
                   src={MEDIA.heroBiryani}
                   alt="Steaming Hyderabadi biryani in hammered brass handi"
-                  className="aspect-[4/5] w-full object-cover transition-transform duration-700 hover:scale-105"
+                  className="aspect-[4/4.3] w-full object-cover transition-transform duration-700 hover:scale-105"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#251321]/80 via-transparent to-transparent" />
-                <div className="absolute bottom-5 left-5 right-5 flex items-end justify-between">
-                  <div>
-                    <p className="font-space text-[10px] font-semibold tracking-[0.18em] text-[#FFD66B] uppercase">
-                      Signature Pick
-                    </p>
-                    <p className="font-editorial text-2xl text-[#FFF4E6]">Hyderabadi Dum Biryani</p>
-                  </div>
-                  <span className="rounded-full bg-[#251321]/80 px-3 py-1 font-space text-xs font-bold text-[#FFD66B] backdrop-blur">
-                    ⭐ 4.8
-                  </span>
+                <div className="absolute inset-0 bg-gradient-to-t from-[#1D0F19]/92 via-transparent to-transparent" />
+                <span className="rubber-stamp absolute left-4 top-4 border-[#1D0F19] bg-[#FFD44D] text-[#1D0F19]">
+                  ★ 4.8 Top Pick
+                </span>
+                <div className="absolute bottom-4 left-4 right-24">
+                  <p className="font-space text-[10px] font-bold tracking-[0.18em] text-[#FFD44D] uppercase">
+                    Signature Pick
+                  </p>
+                  <p className="font-editorial text-2xl leading-tight text-[#FFF9EF]">Hyderabadi Dum Biryani</p>
                 </div>
               </div>
 
-              {/* Floating Genie Orb badge */}
+              {/* Floating Genie Orb badge — top-right corner clear of headline */}
               <div
-                className="absolute -right-5 -top-5 hidden sm:block"
+                className="absolute -right-6 -top-6 hidden sm:block"
                 style={{
-                  transform: `translate3d(${mousePos.x * 16}px, ${mousePos.y * 16}px, 0)`,
+                  transform: `translate3d(${mousePos.x * 14}px, ${mousePos.y * 14}px, 0)`,
                   transition: "transform 0.3s ease-out",
                 }}
               >
-                <GenieOrb size="lg" state="idle" />
+                <GenieOrb size="md" state="idle" />
               </div>
 
-              {/* Floating spice/recommendation pill */}
+              {/* Floating ETA ticket — positioned cleanly at left-mid outside the bottom title */}
               <motion.div
-                animate={{ y: [0, -8, 0] }}
+                animate={{ y: [0, -7, 0] }}
                 transition={{ duration: 4.4, repeat: Infinity, ease: "easeInOut" }}
-                className="absolute -left-6 bottom-20 hidden rounded-2xl border border-[#FFF4E6]/20 bg-[#FFF4E6]/95 px-4 py-3 text-[#251321] shadow-2xl backdrop-blur sm:block"
+                className="absolute -left-10 top-[26%] hidden rounded-sm border-2 border-[#1D0F19] bg-[#FFF9EF] px-3.5 py-2.5 text-[#1D0F19] shadow-[4px_4px_0px_#1D0F19] sm:block"
               >
-                <p className="font-space text-[10px] font-bold tracking-wider text-[#6D9D57] uppercase">
-                  Peanut-Free · Veg ✓
+                <p className="font-space text-[9px] font-bold tracking-wider text-[#E83E26] uppercase">
+                  Spice 4/5 · Live ETA
                 </p>
-                <p className="mt-0.5 text-sm font-bold">Arrives in 24 min</p>
-                <p className="text-[11px] text-[#251321]/60">“Make it two, Genie”</p>
+                <p className="font-display mt-0.5 text-sm font-extrabold">Arrives in 24 min</p>
+                <p className="font-editorial text-[11px] italic text-[#1D0F19]/65">&ldquo;Make it two, Genie&rdquo;</p>
               </motion.div>
 
-              {/* Floating second dish peek */}
+              {/* Floating second dish peek — cleanly docked bottom-right away from text */}
               <motion.div
-                animate={{ y: [0, 7, 0] }}
+                animate={{ y: [0, 6, 0] }}
                 transition={{ duration: 5.2, repeat: Infinity, ease: "easeInOut" }}
-                className="absolute -bottom-6 -right-4 hidden w-28 overflow-hidden rounded-2xl border-2 border-[#FFF4E6]/70 shadow-2xl sm:block"
+                className="absolute -bottom-6 -right-6 hidden w-24 overflow-hidden rounded-sm border-2 border-[#FFD44D] shadow-[4px_4px_0px_#1D0F19] sm:block"
               >
                 <img src={MEDIA.paneer} alt="Paneer Tikka" className="aspect-square w-full object-cover" />
               </motion.div>
@@ -412,7 +412,7 @@ export default function LandingPage() {
         {/* Scroll Indicator */}
         <a
           href="#cravings"
-          className="absolute bottom-6 left-1/2 z-10 flex -translate-x-1/2 flex-col items-center gap-1.5 text-[#FFF4E6]/65 transition hover:text-[#FFD66B]"
+          className="absolute bottom-4 left-1/2 z-10 flex -translate-x-1/2 flex-col items-center gap-1 text-[#FFF9EF]/70 transition hover:text-[#FFD44D]"
         >
           <span className="font-space text-[10px] tracking-[0.22em] uppercase">Scroll</span>
           <motion.span animate={{ y: [0, 6, 0] }} transition={{ duration: 1.8, repeat: Infinity }}>
