@@ -316,8 +316,8 @@ export function ExplodedDishStage({ initialDishId = "biryani" }: ExplodedDishSta
           <p className="font-space text-[11px] font-bold tracking-[0.24em] text-[#FFD66B] uppercase">
             Twiggy Editorial · {scene.name}
           </p>
-          <h1 className="font-editorial mx-auto mt-1 max-w-4xl text-[clamp(2.4rem,5.8vw,4.8rem)] leading-[0.92] text-[#FFF4E6]">
-            Not just food. <span className="italic text-[#FFD66B]">A masterpiece.</span>
+          <h1 className="font-display mx-auto mt-1 max-w-4xl text-[clamp(2.1rem,5.2vw,4.4rem)] font-extrabold leading-[0.92] text-[#FFF9EF]">
+            Not just food. <span className="font-editorial font-normal italic text-[#FFD44D]">A masterpiece.</span>
           </h1>
           <p className="mx-auto mt-1.5 max-w-md text-xs text-[#FFF4E6]/75 sm:text-sm">
             Every layer has a story. Scroll to peel back the ingredients.
@@ -391,7 +391,7 @@ export function ExplodedDishStage({ initialDishId = "biryani" }: ExplodedDishSta
               return (
                 <div
                   key={ing.id}
-                  className={`absolute w-[204px] rounded-xl border border-[#FFF4E6]/14 bg-[#251321]/82 px-3.5 py-2.5 shadow-xl backdrop-blur-md ${
+                  className={`absolute w-[206px] rounded-sm border-2 border-[#FFD44D]/50 bg-[#1D0F19]/92 px-3.5 py-2.5 shadow-[4px_4px_0px_#E83E26] backdrop-blur-md ${
                     isLeft ? "left-8 text-right" : "right-8 text-left"
                   }`}
                   style={{
@@ -605,9 +605,9 @@ export function ExplodedDishStage({ initialDishId = "biryani" }: ExplodedDishSta
           <p className="font-space text-[11px] font-bold tracking-[0.22em] text-[#FFD66B] uppercase">
             Reassembled to Perfection
           </p>
-          <h2 className="font-editorial mx-auto mt-1 max-w-3xl text-[clamp(2rem,4.6vw,3.8rem)] leading-[0.98] text-[#FFF4E6]">
+          <h2 className="font-display mx-auto mt-1 max-w-3xl text-[clamp(1.8rem,4.2vw,3.4rem)] font-extrabold leading-[0.96] text-[#FFF9EF]">
             All those little details.{" "}
-            <span className="italic text-[#FF9D38]">One unforgettable bite.</span>
+            <span className="font-editorial font-normal italic text-[#FFD44D]">One unforgettable bite.</span>
           </h2>
           <div className="mt-5 flex flex-wrap justify-center gap-3">
             <Link

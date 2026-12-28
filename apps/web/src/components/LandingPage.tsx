@@ -169,12 +169,12 @@ export default function LandingPage() {
       >
         <div className="mx-auto flex max-w-7xl items-center justify-between px-5 sm:px-8">
           <Link href="/" className="flex items-center gap-2.5 group">
-            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#F04B32] text-[#FFF4E6] transition-transform duration-300 group-hover:rotate-12">
+            <span className="stamp-btn flex h-9 w-9 items-center justify-center rounded-sm bg-[#E83E26] text-[#FFF9EF] transition-transform group-hover:rotate-6">
               <Sparkles className="h-4 w-4" />
             </span>
             <span
-              className={`font-space text-lg font-bold tracking-[0.14em] transition-colors ${
-                scrolled ? "text-[#251321]" : "text-[#FFF4E6]"
+              className={`font-display text-lg font-extrabold tracking-[0.04em] transition-colors ${
+                scrolled ? "text-[#1D0F19]" : "text-[#FFF9EF]"
               }`}
             >
               TWIGGY
@@ -214,7 +214,7 @@ export default function LandingPage() {
             </button>
             <Link
               href="/app"
-              className="group inline-flex items-center gap-1.5 rounded-full bg-[#F04B32] px-5 py-2.5 font-space text-xs font-bold tracking-wider text-[#FFF4E6] uppercase shadow-[0_8px_24px_-8px_rgba(240,75,50,0.65)] transition-all hover:scale-[1.03] hover:bg-[#d93d26]"
+              className="stamp-btn group inline-flex items-center gap-1.5 rounded-sm bg-[#FFD44D] px-5 py-2.5 font-space text-xs font-bold tracking-wider text-[#1D0F19] uppercase"
             >
               Meet Genie
               <ArrowUpRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
@@ -273,8 +273,8 @@ export default function LandingPage() {
               </span>
             </motion.div>
 
-            {/* Word-by-word expressive headline */}
-            <h1 className="font-editorial text-[clamp(3.6rem,8.5vw,7rem)] leading-[0.93] tracking-[-0.025em] text-[#FFF4E6]">
+            {/* Word-by-word expressive Syne + Fraunces italic headline */}
+            <h1 className="font-display text-[clamp(3.1rem,7.8vw,6.4rem)] font-extrabold leading-[0.9] tracking-[-0.04em] text-[#FFF9EF]">
               {HERO_WORDS.map((word, idx) => (
                 <motion.span
                   key={word}
@@ -285,8 +285,8 @@ export default function LandingPage() {
                     delay: 0.12 + idx * 0.09,
                     ease: [0.22, 1, 0.36, 1],
                   }}
-                  className={`mr-[0.22em] inline-block ${
-                    word === "NEW" || word === "LANGUAGE." ? "italic text-[#FFD66B]" : ""
+                  className={`mr-[0.2em] inline-block ${
+                    word === "NEW" || word === "LANGUAGE." ? "font-editorial font-normal italic text-[#FFD44D]" : ""
                   }`}
                 >
                   {word}
@@ -312,16 +312,16 @@ export default function LandingPage() {
             >
               <Link
                 href="/app"
-                className="group relative inline-flex items-center gap-2.5 overflow-hidden rounded-full bg-[#F04B32] px-7 py-4 font-space text-xs font-bold tracking-[0.12em] text-[#FFF4E6] uppercase shadow-[0_14px_34px_-10px_rgba(240,75,50,0.75)] transition-all hover:scale-[1.03] hover:bg-[#ff5a40]"
+                className="stamp-btn group inline-flex items-center gap-2.5 rounded-sm bg-[#E83E26] px-7 py-4 font-space text-xs font-bold tracking-[0.12em] text-[#FFF9EF] uppercase"
               >
                 <span>Let&apos;s Find Your Food</span>
                 <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
               </Link>
               <Link
                 href="/app?prompt=Order%20something%20spicy%20under%20%E2%82%B9300%20that%20arrives%20in%2030%20minutes%2C%20no%20peanuts%2C%20I%27m%20vegetarian."
-                className="inline-flex items-center gap-2.5 rounded-full border border-[#FFF4E6]/30 bg-[#FFF4E6]/8 px-6 py-4 font-space text-xs font-bold tracking-[0.12em] text-[#FFF4E6] uppercase backdrop-blur-sm transition hover:border-[#FFD66B] hover:bg-[#FFF4E6]/14"
+                className="inline-flex items-center gap-2.5 rounded-sm border-2 border-[#FFF9EF]/60 bg-[#1D0F19]/40 px-6 py-4 font-space text-xs font-bold tracking-[0.12em] text-[#FFF9EF] uppercase backdrop-blur-sm transition hover:border-[#FFD44D] hover:text-[#FFD44D]"
               >
-                <Sparkles className="h-4 w-4 text-[#FFD66B]" />
+                <Sparkles className="h-4 w-4 text-[#FFD44D]" />
                 Meet Genie
               </Link>
             </motion.div>
@@ -459,8 +459,8 @@ export default function LandingPage() {
             <p className="font-space text-xs font-bold tracking-[0.2em] text-[#F04B32] uppercase">
               01 / The Spread
             </p>
-            <h2 className="font-editorial mt-2 text-[clamp(2.8rem,6vw,5rem)] leading-[0.95] text-[#251321]">
-              A little hungry. <span className="italic text-[#F04B32]">A lot of options.</span>
+            <h2 className="font-display mt-2 text-[clamp(2.5rem,5.2vw,4.4rem)] font-extrabold leading-[0.94] text-[#1D0F19]">
+              A little hungry. <span className="font-editorial font-normal italic text-[#E83E26]">A lot of options.</span>
             </h2>
           </div>
           <p className="max-w-sm text-sm leading-relaxed text-[#251321]/70">
@@ -477,7 +477,7 @@ export default function LandingPage() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.2 }}
               transition={{ duration: 0.55, delay: idx * 0.08 }}
-              className={`${dish.span} group relative overflow-hidden rounded-3xl bg-[#251321]`}
+              className={`${dish.span} ink-card group relative overflow-hidden rounded-sm bg-[#1D0F19]`}
             >
               <Link href={`/app?prompt=${encodeURIComponent(dish.prompt)}`} className="block h-full w-full">
                 <img
@@ -518,7 +518,7 @@ export default function LandingPage() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.2 }}
               transition={{ duration: 0.55, delay: idx * 0.1 }}
-              className="group relative h-64 overflow-hidden rounded-3xl bg-[#251321] sm:h-72"
+              className="ink-card group relative h-64 overflow-hidden rounded-sm bg-[#1D0F19] sm:h-72"
             >
               <Link href={`/app?prompt=${encodeURIComponent(dish.prompt)}`} className="block h-full w-full">
                 <img
@@ -555,8 +555,8 @@ export default function LandingPage() {
             <p className="font-space text-xs font-bold tracking-[0.2em] text-[#F04B32] uppercase">
               02 / How It Works
             </p>
-            <h2 className="font-editorial mt-2 text-[clamp(2.8rem,6vw,5.2rem)] leading-[0.95] text-[#251321]">
-              Your cravings. <span className="italic text-[#F04B32]">Genie&apos;s command.</span>
+            <h2 className="font-display mt-2 text-[clamp(2.5rem,5.2vw,4.4rem)] font-extrabold leading-[0.94] text-[#1D0F19]">
+              Your cravings. <span className="font-editorial font-normal italic text-[#E83E26]">Genie&apos;s command.</span>
             </h2>
           </div>
 
@@ -569,10 +569,10 @@ export default function LandingPage() {
                   <button
                     key={step.num}
                     onClick={() => setActiveStep(i)}
-                    className={`w-full rounded-2xl border p-5 text-left transition-all duration-300 ${
+                    className={`w-full rounded-sm border-2 p-5 text-left transition-all ${
                       active
-                        ? "border-[#F04B32]/40 bg-white shadow-[0_14px_32px_-16px_rgba(240,75,50,0.3)]"
-                        : "border-[#251321]/10 bg-transparent hover:border-[#251321]/25 hover:bg-white/60"
+                        ? "border-[#1D0F19] bg-[#FFD44D] shadow-[6px_6px_0px_#1D0F19] -translate-x-1 -translate-y-1"
+                        : "border-[#1D0F19]/25 bg-[#FFF9EF] hover:border-[#1D0F19] hover:shadow-[4px_4px_0px_#1D0F19]"
                     }`}
                   >
                     <div className="flex items-start gap-4">
@@ -645,8 +645,8 @@ export default function LandingPage() {
             <p className="font-space text-xs font-bold tracking-[0.2em] text-[#F04B32] uppercase">
               03 / Across Six Cities
             </p>
-            <h2 className="font-editorial mt-2 text-[clamp(2.8rem,6vw,5rem)] leading-[0.95] text-[#251321]">
-              India has a lot <span className="italic text-[#F04B32]">on its plate.</span>
+            <h2 className="font-display mt-2 text-[clamp(2.5rem,5.2vw,4.4rem)] font-extrabold leading-[0.94] text-[#1D0F19]">
+              India has a lot <span className="font-editorial font-normal italic text-[#E83E26]">on its plate.</span>
             </h2>
           </div>
           <div className="flex gap-2">
@@ -677,7 +677,7 @@ export default function LandingPage() {
             >
               <Link
                 href={`/app?prompt=${encodeURIComponent(`Show me top-rated dishes in ${item.city}`)}`}
-                className="block overflow-hidden rounded-[2rem] border border-[#251321]/10 bg-white shadow-sm"
+                className="ink-card block overflow-hidden rounded-sm"
               >
                 <div className="relative h-64 overflow-hidden">
                   <img
@@ -721,8 +721,8 @@ export default function LandingPage() {
               <p className="font-space text-xs font-bold tracking-[0.2em] text-[#FFD66B] uppercase">
                 04 / Built for Peace of Mind
               </p>
-              <h2 className="font-editorial mt-2 text-[clamp(2.8rem,6vw,5.2rem)] leading-[0.95] text-[#FFF4E6]">
-                Good food. <span className="italic text-[#FFD66B]">Zero guesswork.</span>
+              <h2 className="font-display mt-2 text-[clamp(2.5rem,5.2vw,4.4rem)] font-extrabold leading-[0.94] text-[#FFF9EF]">
+                Good food. <span className="font-editorial font-normal italic text-[#FFD44D]">Zero guesswork.</span>
               </h2>
             </div>
             <p className="max-w-sm text-sm leading-relaxed text-[#FFF4E6]/70">
@@ -742,7 +742,7 @@ export default function LandingPage() {
                   viewport={{ once: true, amount: 0.2 }}
                   transition={{ duration: 0.5, delay: idx * 0.06 }}
                   whileHover={{ y: -4 }}
-                  className="rounded-3xl border border-[#FFF4E6]/12 bg-[#FFF4E6]/[0.04] p-7 backdrop-blur-sm transition hover:border-[#FFD66B]/40"
+                  className="ink-card-dark rounded-sm p-7"
                 >
                   <div
                     className="mb-5 flex h-12 w-12 items-center justify-center rounded-2xl"

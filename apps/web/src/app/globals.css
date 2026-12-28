@@ -1,29 +1,30 @@
 @import "tailwindcss";
 
 @theme inline {
-  --color-aubergine: #251321;
-  --color-aubergine-light: #381e32;
-  --color-tomato: #f04b32;
-  --color-mango: #ff9d38;
-  --color-cream: #fff4e6;
-  --color-cream-soft: #fff9f2;
-  --color-butter: #ffd66b;
-  --color-leaf: #6d9d57;
-  --color-charcoal: #211f1e;
+  --color-aubergine: #1d0f19;
+  --color-aubergine-light: #2e1928;
+  --color-tomato: #e83e26;
+  --color-mango: #ff9929;
+  --color-cream: #f7ebda;
+  --color-cream-soft: #fff9ef;
+  --color-butter: #ffd44d;
+  --color-leaf: #3f7d3a;
+  --color-charcoal: #1c1917;
 
-  --font-sans: var(--font-dm-sans), "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-display: var(--font-display), "Instrument Serif", Georgia, serif;
-  --font-space: var(--font-mono-ui), "Space Grotesk", sans-serif;
+  --font-sans: var(--font-fraunces), "Fraunces", Georgia, serif;
+  --font-display: var(--font-syne), "Syne", sans-serif;
+  --font-editorial: var(--font-fraunces), "Fraunces", Georgia, serif;
+  --font-space: var(--font-jb-mono), "JetBrains Mono", monospace;
 }
 
 :root {
-  --aubergine: #251321;
-  --tomato: #f04b32;
-  --mango: #ff9d38;
-  --cream: #fff4e6;
-  --butter: #ffd66b;
-  --leaf: #6d9d57;
-  --charcoal: #211f1e;
+  --aubergine: #1d0f19;
+  --tomato: #e83e26;
+  --mango: #ff9929;
+  --cream: #f7ebda;
+  --paper: #fff9ef;
+  --butter: #ffd44d;
+  --leaf: #3f7d3a;
 }
 
 * {
@@ -40,24 +41,172 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* Subtle editorial paper grain overlay */
+/* Subtle vintage print-paper halftone grain */
 .grain-overlay::before {
   content: "";
   position: fixed;
   inset: 0;
   pointer-events: none;
   z-index: 50;
-  opacity: 0.028;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  opacity: 0.032;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Distinctive 3-Font System */
+.font-display {
+  font-family: var(--font-syne), "Syne", sans-serif;
+  letter-spacing: -0.03em;
 }
 
 .font-editorial {
-  font-family: var(--font-display), "Instrument Serif", Georgia, serif;
+  font-family: var(--font-fraunces), "Fraunces", Georgia, serif;
   letter-spacing: -0.02em;
 }
 
 .font-space {
-  font-family: var(--font-mono-ui), "Space Grotesk", sans-serif;
+  font-family: var(--font-jb-mono), "JetBrains Mono", monospace;
+  letter-spacing: -0.01em;
+}
+
+/* ========== SIGNATURE NON-TEMPLATE CARD LANGUAGE ========== */
+
+/* Tactile risograph ink card (hard offset shadow, zero mushy AI drop shadows) */
+.ink-card {
+  background: var(--paper);
+  border: 2px solid var(--aubergine);
+  box-shadow: 5px 5px 0px var(--aubergine);
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease;
+}
+
+.ink-card:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 8px 8px 0px var(--tomato);
+}
+
+.ink-card-dark {
+  background: #271522;
+  border: 2px solid rgba(255, 212, 77, 0.45);
+  box-shadow: 5px 5px 0px rgba(232, 62, 38, 0.72);
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ink-card-dark:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 8px 8px 0px var(--butter);
+}
+
+/* Kitchen Ticket with side perforation notches */
+.ticket-card {
+  position: relative;
+  background: var(--paper);
+  border: 2px solid var(--aubergine);
+  box-shadow: 6px 6px 0px var(--aubergine);
+}
+
+.ticket-card::before,
+.ticket-card::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  width: 16px;
+  height: 16px;
+  margin-top: -8px;
+  border-radius: 999px;
+  background: var(--cream);
+  border: 2px solid var(--aubergine);
+  z-index: 2;
+}
+
+.ticket-card::before {
+  left: -10px;
+  clip-path: inset(0 0 0 50%);
+}
+
+.ticket-card::after {
+  right: -10px;
+  clip-path: inset(0 50% 0 0);
+}
+
+/* Tactile stamp button */
+.stamp-btn {
+  border: 2px solid var(--aubergine);
+  box-shadow: 4px 4px 0px var(--aubergine);
+  transition: transform 0.14s ease, box-shadow 0.14s ease;
+}
+
+.stamp-btn:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 6px 6px 0px var(--aubergine);
+}
+
+.stamp-btn:active {
+  transform: translate(3px, 3px);
+  box-shadow: 1px 1px 0px var(--aubergine);
+}
+
+/* Vintage rotated rubber stamp badge */
+.rubber-stamp {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border: 1.5px solid currentColor;
+  padding: 2px 8px;
+  font-family: var(--font-jb-mono), monospace;
+  font-size: 9px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  transform: rotate(-2.5deg);
+}
+
+/* Butter-yellow hand highlighter mark */
+.marker-swipe {
+  background: linear-gradient(104deg, rgba(255, 212, 77, 0) 0.9%, rgba(255, 212, 77, 0.92) 2.4%, rgba(255, 212, 77, 0.78) 97%, rgba(255, 212, 77, 0) 99%);
+  padding: 0 0.22em;
+  border-radius: 4px;
+}
+
+/* Zig-zag thermal receipt tear edge */
+.receipt-bottom {
+  position: relative;
+}
+.receipt-bottom::after {
+  content: "";
+  position: absolute;
+  left: -2px;
+  right: -2px;
+  bottom: -10px;
+  height: 10px;
+  background-image: linear-gradient(135deg, #fff9ef 50%, transparent 50%),
+    linear-gradient(225deg, #fff9ef 50%, transparent 50%);
+  background-size: 16px 10px;
+  background-repeat: repeat-x;
+}
+
+/* User pinned yellow kitchen note */
+.order-note {
+  background: #ffd44d;
+  color: #1d0f19;
+  border: 2px solid #1d0f19;
+  box-shadow: 4px 4px 0px #1d0f19;
+  transform: rotate(-0.45deg);
+}
+
+/* Genie editorial dispatch sheet */
+.genie-sheet {
+  background: #fff9ef;
+  color: #1d0f19;
+  border: 2px solid #1d0f19;
+  box-shadow: 5px 5px 0px #1d0f19;
+}
+
+/* Graph-paper subtle drafting canvas behind chat messages */
+.kitchen-grid-bg {
+  background-color: #f7ebda;
+  background-image:
+    linear-gradient(to right, rgba(29, 15, 25, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(29, 15, 25, 0.045) 1px, transparent 1px);
+  background-size: 28px 28px;
 }
 
 /* Crisp custom scrollbars */
@@ -69,14 +218,13 @@ body {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(37, 19, 33, 0.16);
-  border-radius: 999px;
+  background: rgba(29, 15, 25, 0.25);
+  border-radius: 0px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(240, 75, 50, 0.45);
+  background: #e83e26;
 }
 
-/* Hide scrollbars on horizontal editorial carousels */
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
@@ -92,19 +240,10 @@ body {
     transform: scale(1.02) translate3d(0, 0, 0);
   }
   50% {
-    transform: scale(1.09) translate3d(-1.5%, -1%, 0);
+    transform: scale(1.08) translate3d(-1.5%, -1%, 0);
   }
   100% {
     transform: scale(1.02) translate3d(0, 0, 0);
-  }
-}
-
-@keyframes floatGentle {
-  0%, 100% {
-    transform: translateY(0px) rotate(0deg);
-  }
-  50% {
-    transform: translateY(-10px) rotate(2deg);
   }
 }
 
@@ -128,17 +267,6 @@ body {
   }
   100% {
     transform: translateX(-50%);
-  }
-}
-
-@keyframes orbBreathe {
-  0%, 100% {
-    transform: scale(1) rotate(0deg);
-    filter: hue-rotate(0deg);
-  }
-  50% {
-    transform: scale(1.06) rotate(4deg);
-    filter: hue-rotate(10deg);
   }
 }
 
@@ -181,30 +309,21 @@ body {
   animation: slowKenBurns 22s ease-in-out infinite;
 }
 
-.animate-float-gentle {
-  animation: floatGentle 5.5s ease-in-out infinite;
-}
-
 .animate-steam-wisp {
   animation: steamWisp 3s ease-out infinite;
 }
 
 .animate-marquee {
-  animation: marqueeScroll 32s linear infinite;
+  animation: marqueeScroll 30s linear infinite;
 }
-
 .animate-marquee:hover {
   animation-play-state: paused;
 }
 
-.animate-orb-breathe {
-  animation: orbBreathe 4.2s ease-in-out infinite;
-}
-
 .animate-shimmer-line {
-  background: linear-gradient(90deg, #fff4e6 0%, #ffd66b 45%, #ff9d38 55%, #fff4e6 100%);
+  background: linear-gradient(90deg, #f7ebda 0%, #ffd44d 45%, #e83e26 55%, #f7ebda 100%);
   background-size: 200% 100%;
-  animation: shimmerLine 1.8s linear infinite;
+  animation: shimmerLine 1.6s linear infinite;
 }
 
 .animate-live-ping {
@@ -222,7 +341,6 @@ body {
   animation: foodSparkPop 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
-/* Editorial underline hover */
 .editorial-link {
   position: relative;
 }
@@ -231,10 +349,10 @@ body {
   position: absolute;
   left: 0;
   bottom: -3px;
-  height: 1.5px;
+  height: 2px;
   width: 0;
-  background: #f04b32;
-  transition: width 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  background: #e83e26;
+  transition: width 0.25s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .editorial-link:hover::after {
   width: 100%;
@@ -242,10 +360,8 @@ body {
 
 @media (prefers-reduced-motion: reduce) {
   .animate-ken-burns,
-  .animate-float-gentle,
   .animate-steam-wisp,
   .animate-marquee,
-  .animate-orb-breathe,
   .animate-shimmer-line,
   .animate-live-ping,
   .food-cursor-particle {

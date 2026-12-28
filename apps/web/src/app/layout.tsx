@@ -1,30 +1,30 @@
 import type { Metadata } from "next";
-import { DM_Sans, Instrument_Serif, Space_Grotesk } from "next/font/google";
+import { Fraunces, JetBrains_Mono, Syne } from "next/font/google";
 import "./globals.css";
 
-const dmSans = DM_Sans({
+const syne = Syne({
   subsets: ["latin"],
-  variable: "--font-dm-sans",
-  weight: ["400", "500", "600", "700"],
+  variable: "--font-syne",
+  weight: ["600", "700", "800"],
 });
 
-const instrumentSerif = Instrument_Serif({
+const fraunces = Fraunces({
   subsets: ["latin"],
-  variable: "--font-display",
-  weight: ["400"],
+  variable: "--font-fraunces",
+  weight: ["400", "500", "600", "700"],
   style: ["normal", "italic"],
 });
 
-const spaceGrotesk = Space_Grotesk({
+const jetbrainsMono = JetBrains_Mono({
   subsets: ["latin"],
-  variable: "--font-mono-ui",
+  variable: "--font-jb-mono",
   weight: ["500", "600", "700"],
 });
 
 export const metadata: Metadata = {
-  title: "TWIGGY — Cravings Have a New Language | Genie AI Food Ordering",
+  title: "TWIGGY GENIE — Kitchen Ticket AI Food Ordering",
   description:
-    "Cinematic Indian food discovery powered by Genie AI and authenticated MCP tools across six Indian cities. Strict backend diet, allergen, and budget guardrails.",
+    "Unmistakably bold Indian food discovery powered by Genie AI and authenticated MCP tools across six Indian cities.",
 };
 
 export default function RootLayout({
@@ -35,9 +35,9 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${dmSans.variable} ${instrumentSerif.variable} ${spaceGrotesk.variable} scroll-smooth`}
+      className={`${syne.variable} ${fraunces.variable} ${jetbrainsMono.variable} scroll-smooth`}
     >
-      <body className="font-sans antialiased bg-[#FFF4E6] text-[#251321] selection:bg-[#F04B32]/20 selection:text-[#251321]">
+      <body className="font-sans antialiased bg-[#F7EBDA] text-[#1D0F19] selection:bg-[#FFD66B] selection:text-[#1D0F19]">
         {children}
       </body>
     </html>
