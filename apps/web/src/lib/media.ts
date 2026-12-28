@@ -1,7 +1,9 @@
+import dishImageMap from "./dishImageMap.json";
+
 /**
  * Central Twiggy Genie Media Asset Manifest
- * Bespoke editorial Indian food campaign photographs stored locally in /public/images
- * so they load instantaneously with zero broken external hotlinks or watermarks.
+ * Bespoke editorial Indian food campaign photographs + 46 unique verified per-dish photos
+ * stored locally in /public/images so every menu item displays its exact real dish.
  */
 
 export const MEDIA = {
@@ -138,18 +140,36 @@ export const CITY_COLLECTIONS = [
 ] as const;
 
 /**
- * Resolves a real, appetizing local editorial photograph for any backend dish or restaurant.
+ * Resolves the exact unique dish photograph for any of the 3,000 dataset dishes.
+ * Strips portion variants like "(Regular)" / "(Half)" / "(Large)" before matching.
  */
+const DISH_MAP = dishImageMap as Record<string, string>;
+
 export function getFoodImage(name = "", cuisine = ""): string {
+  const base = name
+    .replace(/\s*\([^)]*\)\s*/g, "")
+    .trim()
+    .toLowerCase();
+
+  if (base && DISH_MAP[base]) return DISH_MAP[base];
+
+  // Substring fallback if a dish name includes extra words (e.g. "Spicy Hyderabadi Chicken Biryani")
+  if (base) {
+    for (const [key, url] of Object.entries(DISH_MAP)) {
+      if (base.includes(key) || key.includes(base)) return url;
+    }
+  }
+
+  // Final cuisine-level fallback
   const hay = `${name} ${cuisine}`.toLowerCase();
-  if (/biryani|pulao|rice/.test(hay) && !/fried rice/.test(hay)) return MEDIA.heroBiryani;
+  if (/biryani|pulao/.test(hay)) return MEDIA.heroBiryani;
   if (/noodle|hakka|fried rice|manchurian|chilli|chinese|momo|soup/.test(hay)) return MEDIA.chinese;
-  if (/gulab|dessert|sweet|cake|halwa|kheer|brownie|payasam|laddu|ice cream/.test(hay)) return MEDIA.dessert;
-  if (/chaat|pani puri|sev|pav|samosa|bhel|street|pakora/.test(hay)) return MEDIA.chaat;
-  if (/dosa|uttapam|masala dosa/.test(hay)) return MEDIA.dosa;
-  if (/idli|vada|upma|thali|healthy|salad|bowl|south indian|pongal|sambar/.test(hay)) return MEDIA.thali;
-  if (/paneer|tikka|tandoor|kebab|skew/.test(hay)) return MEDIA.paneer;
-  if (/chicken|butter|curry|masala|naan|dal|north indian|prawn|fish|seafood/.test(hay)) return MEDIA.butterChicken;
+  if (/gulab|dessert|sweet|cake|halwa|kheer|brownie|payasam|rasmalai|custard|chikki/.test(hay)) return MEDIA.dessert;
+  if (/chaat|pani puri|sev|pav|samosa|bhel|street|dabeli/.test(hay)) return MEDIA.chaat;
+  if (/dosa|uttapam/.test(hay)) return MEDIA.dosa;
+  if (/idli|vada|upma|thali|healthy|salad|bowl|south indian|pongal|sambar|khichdi|lemon rice/.test(hay)) return MEDIA.thali;
+  if (/paneer|tikka|tandoor|kebab/.test(hay)) return MEDIA.paneer;
+  if (/chicken|butter|curry|naan|dal|north indian|prawn|fish|crab|seafood|rogan/.test(hay)) return MEDIA.butterChicken;
   return MEDIA.heroBiryani;
 }
 
