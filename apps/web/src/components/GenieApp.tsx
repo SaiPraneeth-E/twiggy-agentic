@@ -1528,6 +1528,9 @@ export default function GenieApp() {
                 </span>
                 <VoiceButton
                   disabled={sending}
+                  onInterim={(liveText) => {
+                    setInput(liveText);
+                  }}
                   onTranscript={(transcript) => {
                     setInput(transcript);
                     sendMessage(transcript);
